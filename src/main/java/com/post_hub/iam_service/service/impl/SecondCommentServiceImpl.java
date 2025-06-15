@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Service
+@Service("advancedCommentService") // компонент доступен под таким именем
 public class SecondCommentServiceImpl implements CommentService {
 
     private final List<String> comments = new ArrayList<>();
