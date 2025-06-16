@@ -1,0 +1,32 @@
+package com.post_hub.iam_service.model.entities;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.Date;
+
+@Entity
+@Table(name = "posts")
+@Getter
+@Setter
+
+public class Post {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // нужно чтобы значение для поля генерировалось автоматически
+    private Integer id;
+
+    @Column(nullable = false) // обязательно для заполнения
+    private String title;
+
+    @Column(nullable = false, length = 500)
+    private String content;
+
+    @Column(nullable = false, updatable = false) // нельзя изменять
+    private LocalDateTime created = LocalDateTime.now();
+
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private Integer likes = 0;
+
+}
