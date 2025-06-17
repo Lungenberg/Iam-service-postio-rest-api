@@ -6,6 +6,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
+// перечисление во избежание хардкодинга и его имплементирование в логирование
 public enum ApiErrorMessage {
     POST_NOT_FOUND_BY_ID("Post with ID: %s was not found"),
     ;
