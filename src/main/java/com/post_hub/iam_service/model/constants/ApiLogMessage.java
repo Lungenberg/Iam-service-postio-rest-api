@@ -1,0 +1,16 @@
+package com.post_hub.iam_service.model.constants;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+@Getter
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+// перечисление во избежание хардкодинга и его имплементирование в логирование
+public enum ApiLogMessage {
+    POST_INFO_BY_ID("Receiving post with ID: {}"),
+    NAME_OF_CURRENT_METHOD("Current method: {}"),
+    ;
+
+    private final String value;
+}
