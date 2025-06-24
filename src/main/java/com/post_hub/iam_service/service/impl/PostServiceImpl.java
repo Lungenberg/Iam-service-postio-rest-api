@@ -34,6 +34,7 @@ public class PostServiceImpl implements PostService {
 
         PostDTO postDTO = postMapper.toPostDTO(post);
 
+        PostDTO postDTO = postMapper.toPostDTO(post);
         return IamResponse.createSuccessful(postDTO);
     }
 }
