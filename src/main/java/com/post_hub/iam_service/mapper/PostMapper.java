@@ -8,11 +8,11 @@ import org.mapstruct.Mapping;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 @Mapper(
-        componentModel = "spring", // чтобы спринг использовал mapper как bin
+        componentModel = "spring", // чтобы spring обрабатывал как bean
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
         imports = {DateTimeUtils.class, Object.class}
-)
 
+)
 public interface PostMapper {
 
     @Mapping(source = "id", target = "id")
@@ -21,5 +21,4 @@ public interface PostMapper {
     @Mapping(source = "likes", target = "likes")
     @Mapping(source = "created", target = "created", dateFormat = "yyyy-MM-dd'T'HH:mm:ss")
     PostDTO toPostDTO(Post post);
-
 }
