@@ -22,8 +22,8 @@ public class PostServiceImpl implements PostService {
     public IamResponse<PostDTO> getById (@NotNull Integer postId) {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
-
-//        прошлый ручной маппер
+//
+//      Вместо этого
 //        PostDTO postDTO = PostDTO.builder()
 //                .id(post.getId())
 //                .title(post.getTitle())
@@ -31,6 +31,8 @@ public class PostServiceImpl implements PostService {
 //                .likes(post.getLikes())
 //                .created(post.getCreated())
 //                .build();
+
+        PostDTO postDTO = postMapper.toPostDTO(post);
 
         PostDTO postDTO = postMapper.toPostDTO(post);
         return IamResponse.createSuccessful(postDTO);
