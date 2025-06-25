@@ -2,6 +2,7 @@ package com.post_hub.iam_service.service;
 
 import com.post_hub.iam_service.model.dto.post.PostDTO;
 import com.post_hub.iam_service.model.request.post.PostRequest;
+import com.post_hub.iam_service.model.request.post.UpdatePostRequest;
 import com.post_hub.iam_service.model.response.IamResponse;
 import org.antlr.v4.runtime.misc.NotNull;
 
@@ -10,6 +11,8 @@ public interface PostService {
 
     IamResponse<PostDTO> createPost(@NotNull PostRequest postRequest);
     // обёртка над данными DTO и мета информацией (статус, сообщеиня)
+
+    IamResponse<PostDTO> updatePost(@NotNull Integer postId, @NotNull UpdatePostRequest updatePostRequest);
 }
 
 
