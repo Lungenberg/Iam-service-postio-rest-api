@@ -35,7 +35,7 @@ public interface PostMapper { // для каждого поля сушности
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "created", ignore = true)
-    Post updatePost(@MappingTarget Post post, UpdatePostRequest request);
+    void updatePost(@MappingTarget Post post, UpdatePostRequest request);
     // даём понять, что переданный объект post должен быть обновлён, а не заменён новым
 
 }
