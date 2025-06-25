@@ -26,7 +26,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public IamResponse<PostDTO> getById (@NotNull Integer postId) {
-        Post post = postRepository.findById(postId) // поиск сущности в бд
+        Post post = postRepository.findByIdAndDeletedFalse(postId) // поиск сущности в бд
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
 //
 //      Вместо этого
@@ -64,7 +64,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public IamResponse<PostDTO> updatePost(@NotNull Integer postId, @NotNull UpdatePostRequest request) {
-        Post post = postRepository.findById(postId) // поиск сущности в бд
+        Post post = postRepository.findByIdAndDeletedFalse(postId) // поиск сущности в бд
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
         // обработка случая если пост не был найден
 
@@ -78,4 +78,16 @@ public class PostServiceImpl implements PostService {
 
         return IamResponse.createSuccessful(postDTO);
     }
+
+    @Override
+    public void softDeletePost(Integer postId) {
+        Post post = postRepository.findByIdAndDeletedFalse(postId) // поиск сущности в бд
+                .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
+        // обработка случая если пост не был найден
+
+        post.setDeleted(true);
+        postRepository.save(post);
+    }
+
+
 }
