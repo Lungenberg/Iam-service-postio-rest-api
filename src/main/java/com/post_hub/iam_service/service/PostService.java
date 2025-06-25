@@ -13,6 +13,8 @@ public interface PostService {
     // обёртка над данными DTO и мета информацией (статус, сообщеиня)
 
     IamResponse<PostDTO> updatePost(@NotNull Integer postId, @NotNull UpdatePostRequest updatePostRequest);
+
+    void softDeletePost(@NotNull Integer postId);
 }
 
 
