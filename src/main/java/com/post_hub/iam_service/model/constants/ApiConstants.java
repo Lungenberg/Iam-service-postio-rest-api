@@ -1,10 +1,11 @@
 package com.post_hub.iam_service.model.constants;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ApiConstants {
+
+    private ApiConstants() {
+
+    }
+    // защита от инстанцирования (процесса создания объектов из класса)
 
     public static final String UNDEFINED = "undefined";
     public static final String ANSI_RED = "\u001B[31m";

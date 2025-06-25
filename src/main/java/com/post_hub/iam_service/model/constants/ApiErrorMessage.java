@@ -1,19 +1,25 @@
 package com.post_hub.iam_service.model.constants;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-
-@Getter
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 // перечисление во избежание хардкодинга и его имплементирование в логирование
 public enum ApiErrorMessage {
     POST_NOT_FOUND_BY_ID("Post with ID: %s was not found"),
+    POST_ALREADY_EXISTS("Post with Title: %s already exists"),
     ;
 
     private final String message;
 
+    private ApiErrorMessage(String message) {
+        this.message = message;
+    }
+    // приватный конструктор (аналог @AllArgsConstructor(access = PRIVATE))
+
+    public String getMessage() {
+        return message;
+    }
+    // возвращает сообщение шаблон в сыром варианте
+
     public String getMessage(Object... args) {
         return String.format(message, args);
     }
+    // форматирует шаблон, посдтавляя значения
 }
