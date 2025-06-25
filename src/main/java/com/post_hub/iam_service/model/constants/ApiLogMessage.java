@@ -1,11 +1,5 @@
 package com.post_hub.iam_service.model.constants;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-
-@Getter
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 // перечисление во избежание хардкодинга и его имплементирование в логирование
 public enum ApiLogMessage {
     POST_INFO_BY_ID("Receiving post with ID: {}"),
@@ -13,4 +7,13 @@ public enum ApiLogMessage {
     ;
 
     private final String value;
+
+    private ApiLogMessage(String value) {
+        this.value = value;
+    }
+
+    public String getValue() {
+        return value;
+    }
+    // геттер для доступа к шаблону
 }
