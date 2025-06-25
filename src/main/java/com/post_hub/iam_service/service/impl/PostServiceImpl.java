@@ -4,6 +4,7 @@ import com.post_hub.iam_service.mapper.PostMapper;
 import com.post_hub.iam_service.model.constants.ApiErrorMessage;
 import com.post_hub.iam_service.model.dto.post.PostDTO;
 import com.post_hub.iam_service.model.entities.Post;
+import com.post_hub.iam_service.model.exception.DataExistException;
 import com.post_hub.iam_service.model.exception.NotFoundException;
 import com.post_hub.iam_service.model.request.post.PostRequest;
 import com.post_hub.iam_service.model.response.IamResponse;
@@ -41,6 +42,11 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public IamResponse<PostDTO> createPost(@NotNull PostRequest postRequest) {
+        if (postRepository.existsByTitle(postRequest.getTitle())) {
+            throw new DataExistException(ApiErrorMessage.POST_ALREADY_EXISTS.getMessage(postRequest.getTitle()));
+        }
+        // проверка на уже существующее название поста
+
         Post post = postMapper.createPost(postRequest);
         // postMapper.createPost(postRequest) создаёт Post, заполняя поля, кроме id и created.
         Post savedPost = postRepository.save(post);

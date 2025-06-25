@@ -7,4 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 // наследуем готовый репозиторий с методами. Сущность Post и Integer, т.к. берём по номеру ID
 public interface PostRepository extends JpaRepository<Post, Integer> {
 
+    boolean existsByTitle(String title);
+    // метод позволяет проверить, есть ли пост с таким заголовком в базе
+
 }
