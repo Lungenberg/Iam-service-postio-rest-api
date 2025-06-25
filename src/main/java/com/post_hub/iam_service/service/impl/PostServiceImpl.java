@@ -5,6 +5,7 @@ import com.post_hub.iam_service.model.constants.ApiErrorMessage;
 import com.post_hub.iam_service.model.dto.post.PostDTO;
 import com.post_hub.iam_service.model.entities.Post;
 import com.post_hub.iam_service.model.exception.NotFoundException;
+import com.post_hub.iam_service.model.request.post.PostRequest;
 import com.post_hub.iam_service.model.response.IamResponse;
 import com.post_hub.iam_service.repositories.PostRepository;
 import com.post_hub.iam_service.service.PostService;
@@ -17,10 +18,11 @@ import org.springframework.stereotype.Service;
 public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final PostMapper postMapper;
+    // spring создаёт бит сервиса, а lombok генерирует конструктор с postRepository и postMapper
 
     @Override
     public IamResponse<PostDTO> getById (@NotNull Integer postId) {
-        Post post = postRepository.findById(postId)
+        Post post = postRepository.findById(postId) // поиск сущности в бд
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
 //
 //      Вместо этого
@@ -32,8 +34,19 @@ public class PostServiceImpl implements PostService {
 //                .created(post.getCreated())
 //                .build();
 
-        PostDTO postDTO = postMapper.toPostDTO(post);
+        PostDTO postDTO = postMapper.toPostDTO(post); // преобразование Post в PostDTO
 
-        return IamResponse.createSuccessful(postDTO);
+        return IamResponse.createSuccessful(postDTO); // упаковка в IamResponse
+    }
+
+    @Override
+    public IamResponse<PostDTO> createPost(@NotNull PostRequest postRequest) {
+        Post post = postMapper.createPost(postRequest);
+        // postMapper.createPost(postRequest) создаёт Post, заполняя поля, кроме id и created.
+        Post savedPost = postRepository.save(post);
+        // сохранение в бд
+        PostDTO postDTO = postMapper.toPostDTO(savedPost);
+        // маппер переводит в DTO представление
+        return IamResponse.createSuccessful(postDTO); // упаковка ответа для клиента
     }
 }
