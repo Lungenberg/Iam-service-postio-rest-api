@@ -26,6 +26,9 @@ public class Post {
     @Column(nullable = false, updatable = false) // нельзя изменять
     private LocalDateTime created = LocalDateTime.now();
 
+    @Column(nullable = false)
+    private LocalDateTime lastmodified = LocalDateTime.now();
+
     @Column(nullable = false, columnDefinition = "integer default 0")
     private Integer likes = 0;
 
