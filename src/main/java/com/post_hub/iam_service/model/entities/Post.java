@@ -13,6 +13,13 @@ import java.util.Date;
 @Setter
 
 public class Post {
+    public static final String ID_FIELD = "id";
+    public static final String TITLE_NAME_FIELD = "title";
+    public static final String CONTENT_NAME_FIELD = "content";
+    public static final String LIKES_NAME_FIELD = "likes";
+    public static final String DELETED_FIELD = "deleted";
+    // статические поля для обращения к названиям колонок
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) // нужно чтобы значение для поля генерировалось автоматически
     private Integer id;
