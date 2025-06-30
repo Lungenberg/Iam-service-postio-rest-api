@@ -3,6 +3,7 @@ package com.post_hub.iam_service.service;
 import com.post_hub.iam_service.model.dto.post.PostDTO;
 import com.post_hub.iam_service.model.dto.post.PostSearchDTO;
 import com.post_hub.iam_service.model.request.post.PostRequest;
+import com.post_hub.iam_service.model.request.post.PostSearchRequest;
 import com.post_hub.iam_service.model.request.post.UpdatePostRequest;
 import com.post_hub.iam_service.model.response.IamResponse;
 import com.post_hub.iam_service.model.response.PaginationResponse;
@@ -21,6 +22,8 @@ public interface PostService {
 
     IamResponse<PaginationResponse<PostSearchDTO>> findAllPosts(Pageable pageable);
     // pageable - параметр spring, который автоматом обрабатывает параметр пагинации
+
+    IamResponse<PaginationResponse<PostSearchDTO>> searchPosts(@NotNull PostSearchRequest request, Pageable pageable);
 }
 
 
