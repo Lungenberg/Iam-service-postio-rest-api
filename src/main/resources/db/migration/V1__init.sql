@@ -12,12 +12,15 @@ CREATE TABLE users (
 
 CREATE TABLE posts (
                         id BIGSERIAL PRIMARY KEY,
+                        user_id INTEGER NOT NULL,
                         title VARCHAR(255) NOT NULL,
                         content TEXT NOT NULL,
                         created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                         updated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                         deleted BOOLEAN NOT NULL DEFAULT false,
                         likes INTEGER NOT NULL DEFAULT 0,
+                        created_by VARCHAR(50),
+                        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
                         UNIQUE (title)
 );
 
@@ -26,6 +29,6 @@ INSERT INTO users (username, password, email, created, updated, registration_sta
                         ('Second User', 'adsad423', 'ilka_pidor@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false),
                         ('Third User', 'GOOO123', 'jopa@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false);
 
-INSERT INTO posts (title, content, created, updated, deleted, likes) VALUES
-                        ('First post', '#1 Post', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 32),
-                        ('Second post', '#2 Post', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 54);
+INSERT INTO posts (user_id, title, content, created, updated, deleted, likes) VALUES
+                        (1,'First post', '#1 Post', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 32),
+                        (2,'Second post', '#2 Post', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 54);
