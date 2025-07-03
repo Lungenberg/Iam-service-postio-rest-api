@@ -3,6 +3,7 @@ package com.post_hub.iam_service.mapper;
 import com.post_hub.iam_service.model.dto.post.PostDTO;
 import com.post_hub.iam_service.model.dto.post.PostSearchDTO;
 import com.post_hub.iam_service.model.entities.Post;
+import com.post_hub.iam_service.model.entities.User;
 import com.post_hub.iam_service.model.request.post.PostRequest;
 import com.post_hub.iam_service.model.request.post.UpdatePostRequest;
 import org.hibernate.type.descriptor.DateTimeUtils;
@@ -27,7 +28,8 @@ public interface PostMapper { // для каждого поля сушности
     @Mapping(target = "id", ignore = true) // т.к. генерится базой данных
     @Mapping(target = "created", ignore = true) // время добавляется по дефолту
     // защищаем целостность данных и доверяем БД проставить первичный ключ и время.
-    Post createPost(PostRequest postRequest);
+    @Mapping(target = "user", source = "user")
+    Post createPost(PostRequest postRequest, User user); // User user добавляет правило, что пост должен быть связан с пользователем
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "created", ignore = true)

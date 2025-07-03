@@ -34,11 +34,15 @@ public class Post {
     private LocalDateTime created = LocalDateTime.now();
 
     @Column(nullable = false)
-    private LocalDateTime lastmodified = LocalDateTime.now();
+    private LocalDateTime updated = LocalDateTime.now();
 
     @Column(nullable = false, columnDefinition = "integer default 0")
     private Integer likes = 0;
 
     @Column(nullable = false)
     private Boolean deleted = false;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 }
