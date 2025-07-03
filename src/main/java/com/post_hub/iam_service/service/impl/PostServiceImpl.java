@@ -5,6 +5,7 @@ import com.post_hub.iam_service.model.constants.ApiErrorMessage;
 import com.post_hub.iam_service.model.dto.post.PostDTO;
 import com.post_hub.iam_service.model.dto.post.PostSearchDTO;
 import com.post_hub.iam_service.model.entities.Post;
+import com.post_hub.iam_service.model.entities.User;
 import com.post_hub.iam_service.model.exception.DataExistException;
 import com.post_hub.iam_service.model.exception.NotFoundException;
 import com.post_hub.iam_service.model.request.post.PostRequest;
@@ -13,6 +14,7 @@ import com.post_hub.iam_service.model.request.post.UpdatePostRequest;
 import com.post_hub.iam_service.model.response.IamResponse;
 import com.post_hub.iam_service.model.response.PaginationResponse;
 import com.post_hub.iam_service.repositories.PostRepository;
+import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.repositories.criteria.PostSearchCriteria;
 import com.post_hub.iam_service.service.PostService;
 import jakarta.validation.constraints.NotNull;
@@ -28,6 +30,7 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
+    private final UserRepository userRepository;
     private final PostMapper postMapper;
     // spring создаёт бит сервиса, а lombok генерирует конструктор с postRepository и postMapper
 
@@ -51,13 +54,16 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public IamResponse<PostDTO> createPost(@NotNull PostRequest postRequest) {
+    public IamResponse<PostDTO> createPost(@NotNull Integer userId, PostRequest postRequest) {
         if (postRepository.existsByTitle(postRequest.getTitle())) {
             throw new DataExistException(ApiErrorMessage.POST_ALREADY_EXISTS.getMessage(postRequest.getTitle()));
         }
         // проверка на уже существующее название поста
 
-        Post post = postMapper.createPost(postRequest);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(userId)));
+
+        Post post = postMapper.createPost(postRequest, user);
         // postMapper.createPost(postRequest) создаёт Post, заполняя поля, кроме id и created.
 
         Post savedPost = postRepository.save(post);
@@ -77,7 +83,7 @@ public class PostServiceImpl implements PostService {
 
         postMapper.updatePost(post, request);
 
-        post.setLastmodified(LocalDateTime.now());
+        post.setUpdated(LocalDateTime.now());
 
         post = postRepository.save(post);
 
