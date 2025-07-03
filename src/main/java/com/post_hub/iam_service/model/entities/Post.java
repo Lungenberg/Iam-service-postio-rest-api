@@ -45,4 +45,7 @@ public class Post {
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @Column(name = "created_by") // чтобы точно соответствовало имени в базе
+    private String createdBy;
 }
