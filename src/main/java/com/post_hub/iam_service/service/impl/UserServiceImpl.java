@@ -3,17 +3,28 @@ package com.post_hub.iam_service.service.impl;
 
 import com.post_hub.iam_service.mapper.UserMapper;
 import com.post_hub.iam_service.model.constants.ApiErrorMessage;
+import com.post_hub.iam_service.model.dto.post.PostDTO;
 import com.post_hub.iam_service.model.dto.user.UserDTO;
+import com.post_hub.iam_service.model.dto.user.UserSearchDTO;
 import com.post_hub.iam_service.model.entities.User;
 import com.post_hub.iam_service.model.exception.DataExistException;
 import com.post_hub.iam_service.model.exception.NotFoundException;
 import com.post_hub.iam_service.model.request.user.NewUserRequest;
+import com.post_hub.iam_service.model.request.user.UpdateUserRequest;
+import com.post_hub.iam_service.model.request.user.UserSearchRequest;
 import com.post_hub.iam_service.model.response.IamResponse;
+import com.post_hub.iam_service.model.response.PaginationResponse;
 import com.post_hub.iam_service.repositories.UserRepository;
+import com.post_hub.iam_service.repositories.criteria.UserSearchCriteria;
 import com.post_hub.iam_service.service.UserService;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -48,4 +59,81 @@ public class UserServiceImpl implements UserService {
 
         return IamResponse.createSuccessful(userDTO);
     }
+
+    @Override
+    public IamResponse<UserDTO> updateUser(@NotNull Integer userId, @NotNull UpdateUserRequest updateUserRequest) {
+        User user = userRepository.findByIdAndDeletedFalse(userId)
+                .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USER_NOT_FOUND_BY_ID.getMessage(userId)));
+
+        userMapper.updateUser(user, updateUserRequest);
+
+        user.setUpdated(LocalDateTime.now());
+
+        user = userRepository.save(user);
+
+        UserDTO userDTO = userMapper.toUserDTO(user);
+
+        return IamResponse.createSuccessful(userDTO);
+    }
+
+    @Override
+    public void softDeleteUser(Integer userId) {
+        User user = userRepository.findByIdAndDeletedFalse(userId)
+                .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USER_NOT_FOUND_BY_ID.getMessage(userId)));
+
+        user.setDeleted(true);
+        userRepository.save(user);
+    }
+
+    @Override
+    public IamResponse<PaginationResponse<UserSearchDTO>> findAllUsers(Pageable pageable) {
+        Page<UserSearchDTO> users = userRepository.findAll(pageable)
+                .map(userMapper::toUserSearchDTO);
+
+        PaginationResponse<UserSearchDTO> paginationResponse = new PaginationResponse<>(
+                users.getContent(),
+                new PaginationResponse.Pagination(
+                        users.getTotalElements(), // общее число страниц
+                        pageable.getPageSize(), // размер страниц
+                        users.getNumber() + 1, // текущий номер
+                        users.getTotalPages()
+                )
+        );
+
+        return IamResponse.createSuccessful(paginationResponse);
+    }
+
+    @Override
+    public IamResponse<PaginationResponse<UserSearchDTO>> searchUsers(UserSearchRequest request, Pageable pageable) {
+        Specification<User> specification = new UserSearchCriteria(request);
+
+        Page<UserSearchDTO> usersPage = userRepository.findAll(specification, pageable)
+                .map(userMapper::toUserSearchDTO);
+
+        PaginationResponse<UserSearchDTO> response = PaginationResponse.<UserSearchDTO>builder()
+                .content(usersPage.getContent())
+                .pagination(PaginationResponse.Pagination.builder()
+                        .total(usersPage.getTotalElements())
+                        .limit(pageable.getPageSize())
+                        .page(usersPage.getNumber() + 1)
+                        .pages(usersPage.getTotalPages())
+                        .build())
+                .build();
+
+        return IamResponse.createSuccessful(response);
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+

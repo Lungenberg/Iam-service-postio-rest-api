@@ -13,12 +13,11 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 
 public class UserDTO implements Serializable {
-
     private Integer id;
     private String username;
     private String email;
     private LocalDateTime created;
     private LocalDateTime lastLogin;
-
     private RegistrationStatus registrationStatus;
+
 }
