@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -33,6 +34,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public IamResponse<UserDTO> getById(@NotNull Integer userId) {
@@ -54,6 +56,10 @@ public class UserServiceImpl implements UserService {
         }
 
         User user = userMapper.createUser(newUserRequest);
+
+        user.setPassword(passwordEncoder.encode(newUserRequest.getPassword()));
+        // перед сохранением шифруем пароль нового пользователя
+
         User savedUser = userRepository.save(user);
         UserDTO userDTO = userMapper.toUserDTO(savedUser);
 
