@@ -17,12 +17,12 @@ public class SecurityConfig {
     @Bean // бин определяется, как буду обрабатываться запросы и какие эндпоинты защищены, а какие похуй
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable)
+                .csrf(AbstractHttpConfigurer::disable) // отключение защиты от CSRF
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll()
+                        .anyRequest().permitAll() // механизм описания, какие URL и кто может вызывать
                 );
 
-        return http.build();
+        return http.build(); // фиксирует настройку и возвращает готовую цепочку
     }
     // метод используется для настройки правил безопасности
 }
