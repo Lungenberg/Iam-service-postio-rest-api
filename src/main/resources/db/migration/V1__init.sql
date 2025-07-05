@@ -25,9 +25,9 @@ CREATE TABLE posts (
 );
 
 INSERT INTO users (username, password, email, created, updated, registration_status, last_login, deleted) VALUES
-                        ('First User', 'Loh123', 'negri52@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false),
-                        ('Second User', 'adsad423', 'ilka_pidor@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false),
-                        ('Third User', 'GOOO123', 'jopa@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false);
+                        ('First User', '$2a$10$xsOIAbw1.qjmSZGK6o5iJel9f8Q7SyKNBpbgRhJHzw3h6KQJqESeu', 'negri52@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false),
+                        ('Second User', '$2a$10$HYnP1RaDE.myFlqPYuaOA.dDabR9pVNsF8TehepP.7r/iF6F7sqTS', 'ilka_pidor@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false),
+                        ('Third User', '$2a$10$EdtE/NLJwfve7lLbbjpFV.53C7EPWOFoRRM3/p3MUaZ8.h7r2zVuu', 'jopa@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false);
 
 INSERT INTO posts (user_id, title, content, created, updated, deleted, likes) VALUES
                         (1,'First post', '#1 Post', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 32),
