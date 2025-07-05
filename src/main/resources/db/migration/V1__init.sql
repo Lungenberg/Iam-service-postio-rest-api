@@ -24,11 +24,39 @@ CREATE TABLE posts (
                         UNIQUE (title)
 );
 
+CREATE TABLE roles (
+                        id SERIAL PRIMARY KEY,
+                        name VARCHAR(50) NOT NULL,
+                        user_system_role VARCHAR(64) NOT NULL,
+                        active BOOLEAN NOT NULL DEFAULT true,
+                        created_by VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE users_roles (
+                        user_id BIGINT NOT NULL,
+                        role_id INT NOT NULL,
+                        PRIMARY KEY (user_id, role_id),
+                        FOREIGN KEY (user_id) REFERENCES users(id),
+                        FOREIGN KEY (role_id) REFERENCES roles(id)
+);
+
+
+
 INSERT INTO users (username, password, email, created, updated, registration_status, last_login, deleted) VALUES
-                        ('First User', '$2a$10$xsOIAbw1.qjmSZGK6o5iJel9f8Q7SyKNBpbgRhJHzw3h6KQJqESeu', 'negri52@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false),
-                        ('Second User', '$2a$10$HYnP1RaDE.myFlqPYuaOA.dDabR9pVNsF8TehepP.7r/iF6F7sqTS', 'ilka_pidor@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false),
-                        ('Third User', '$2a$10$EdtE/NLJwfve7lLbbjpFV.53C7EPWOFoRRM3/p3MUaZ8.h7r2zVuu', 'jopa@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false);
+                        ('super_admin', '$2a$10$xsOIAbw1.qjmSZGK6o5iJel9f8Q7SyKNBpbgRhJHzw3h6KQJqESeu', 'negri52@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false),
+                        ('admin', '$2a$10$HYnP1RaDE.myFlqPYuaOA.dDabR9pVNsF8TehepP.7r/iF6F7sqTS', 'ilka_pidor@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false),
+                        ('user', '$2a$10$EdtE/NLJwfve7lLbbjpFV.53C7EPWOFoRRM3/p3MUaZ8.h7r2zVuu', 'jopa@gmail.com', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, false);
 
 INSERT INTO posts (user_id, title, content, created, updated, deleted, likes) VALUES
                         (1,'First post', '#1 Post', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 32),
                         (2,'Second post', '#2 Post', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 54);
+
+INSERT INTO roles (name, user_system_role, created_by) VALUES
+                        ('SUPER_ADMIN', 'SUPER_ADMIN', 'SUPER_ADMIN'),
+                        ('ADMIN', 'ADMIN', 'SUPER_ADMIN'),
+                        ('USER', 'USER', 'SUPER_ADMIN');
+
+INSERT INTO users_roles (user_id, role_id) VALUES
+                        (1, 1),
+                        (2, 2),
+                        (3, 3);
