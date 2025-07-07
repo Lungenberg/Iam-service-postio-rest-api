@@ -46,8 +46,8 @@ public class User {
     @Column(nullable = false)
     private LocalDateTime updated = LocalDateTime.now();
 
-    @Column()
-    private LocalDateTime last_login = LocalDateTime.now();
+    @Column(name = "last_login")
+    private LocalDateTime lastLogin = LocalDateTime.now();
 
     @Column(nullable = false)
     private Boolean deleted = false;
