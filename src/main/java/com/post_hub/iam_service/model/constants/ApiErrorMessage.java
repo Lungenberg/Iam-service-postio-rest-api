@@ -7,6 +7,7 @@ public enum ApiErrorMessage {
     USER_NOT_FOUND_BY_ID("User with ID: %s was not found"),
     USERNAME_ALREADY_EXISTS("User with ID: %s already exists"),
     EMAIL_ALREADY_EXISTS("Email with ID: %s already exists"),
+    USER_ROLE_NOT_FOUND("Role with ID: %s was not found"),
     ;
 
     private final String message;
