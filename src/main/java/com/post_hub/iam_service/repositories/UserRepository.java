@@ -16,4 +16,10 @@ public interface UserRepository extends JpaRepository<User, Integer>, JpaSpecifi
     // проверка на уникальность
 
     Optional<User> findByIdAndDeletedFalse(Integer id);
+
+    Optional<User> findUserByEmailAndDeletedFalse(String email);
+    // первый метод используется при логине юзера
+
+    Optional<User> findUserByEmail(String email);
+    // второй метод для просмотра пользователей администратором
 }
