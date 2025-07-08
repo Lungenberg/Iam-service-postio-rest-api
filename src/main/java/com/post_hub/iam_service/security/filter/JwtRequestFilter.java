@@ -28,9 +28,9 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 public class JwtRequestFilter extends OncePerRequestFilter {
-    private static final String AUTHORIZATION_HEADER = "Authorization";
+    private static final String AUTHORIZATION_HEADER = "Authorization"; // имя http заголовка
     private static final String BEARER_PREFIX = "Bearer ";
-    private static final String LOGIN_PATH = "/auth/login";
+    private static final String LOGIN_PATH = "/auth/login"; // пути, где обработка происходит иначе
     private static final String REGISTER_PATH = "/auth/register";
 
     private final JwtTokenProvider jwtTokenProvider;
