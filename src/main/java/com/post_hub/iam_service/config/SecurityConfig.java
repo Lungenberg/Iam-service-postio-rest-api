@@ -1,28 +1,65 @@
 package com.post_hub.iam_service.config;
 
+import com.post_hub.iam_service.security.filter.JwtRequestFilter;
+import com.post_hub.iam_service.service.UserService;
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 
 @Configuration
 // Аннотация делает класс конфигурационным и определяет настройки безопасности приложения
+
 @EnableWebSecurity
 // Включает механизм веб-безопасности Spring Security. Регистрирует фильтры безопасности (цепь FilterChain), через которые проходит каждый http запрос
-public class SecurityConfig {
 
-    @Bean // бин определяется, как буду обрабатываться запросы и какие эндпоинты защищены, а какие похуй
+@EnableMethodSecurity
+// Разрешаем управление доступом на уровне методов. Позволяет в контроллерах закрывать доступ к определённым методам
+
+@RequiredArgsConstructor
+
+public class SecurityConfig {
+    private final JwtRequestFilter jwtRequestFilter;
+
+    private static final String POST = "POST";
+
+    private static final AntPathRequestMatcher[] NOT_SECURED_URLS = new AntPathRequestMatcher[] {
+            new AntPathRequestMatcher("/auth/login", POST),
+            new AntPathRequestMatcher("/auth/register", POST)
+    };
+    // список эндпоинтов, которые доступны без токена
+
+    @Bean // бин определяется, как будут обрабатываться запросы и какие эндпоинты защищены, а какие похуй
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable) // отключение защиты от CSRF
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll() // механизм описания, какие URL и кто может вызывать
-                );
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(NOT_SECURED_URLS).permitAll()
+                        .anyRequest().authenticated()
+                )
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                )
+                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
+
+        // теперь перед каждым запросом проверяется jwt. Если токен корректный - токен проходит. Если нет, то всплывается ошидка
 
         return http.build(); // фиксирует настройку и возвращает готовую цепочку
     }
@@ -32,7 +69,20 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(); // с помощью BCrypt каждый пароль будет хэшироваться при сохранении в базу
     }
-}
 
-// Тестовая строка
+    @Bean
+    public DaoAuthenticationProvider daoAuthenticationProvider(UserService userService) {  // userService для поиска юзера в базе
+        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider();
+        daoAuthenticationProvider.setPasswordEncoder(passwordEncoder()); // сравнивает зашифрованные пароли
+        daoAuthenticationProvider.setUserDetailsService(userService);
+        return daoAuthenticationProvider;
+
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManagerBean(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
+    }
+}
+// теперь Spring Security знает, как проверять пароли и где искать пользователей
 
