@@ -22,4 +22,3 @@ public class UserProfileDTO implements Serializable {
     private String token;
     private List<RoleDTO> roles;
 } // пользователь будет получать JWT токен, информацию о себе и своих правах
-я
