@@ -39,6 +39,6 @@ public class AuthController {
         response.addCookie(authorizationCookie);
         // вручную добавляем токен в куки для удобства браузера
 
-        return ResponseEntity.ok(response); // отправляем ответ, где есть вся информация о юзере и + токен
+        return ResponseEntity.ok(result); // отправляем ответ, где есть вся информация о юзере и + токен
     }
 }
