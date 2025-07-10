@@ -38,7 +38,7 @@ public interface UserMapper {
     void updateUser(@MappingTarget User user, UpdateUserRequest updateUserRequest);
 
     @Mapping(source = "deleted", target = "isDeleted")
-    @Mapping(source = "last_login", target = "lastLogin")
+    @Mapping(target = "lastLogin")
     @Mapping(target = "roles", expression = "java(mapRoles(user.getRoles()))")
     UserSearchDTO toUserSearchDTO(User user);
 
