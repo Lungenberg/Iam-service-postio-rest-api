@@ -13,4 +13,5 @@ public class ApiConstants {
     // разрыв строки
     public static final String BREAK_LINE = System.lineSeparator();
     public static final String TIME_ZONE_PACKAGE_NAME = "com.post_hub.timezone";
+    public static final String DASH = "-";
 }
