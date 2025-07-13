@@ -44,10 +44,12 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() -> new InvalidDataException(ApiErrorMessage.INVALID_USER_OR_PASSWORD.getMessage()));
         // если аутентификация прошла успешно, то ищем юзера в базе
 
+        RefreshToken refreshToken = refreshTokenService.generateOrUpdateRefreshToken(user);
+
         String token = jwtTokenProvider.generateToken(user);
         // если всё прошло, то создаём токен, содержащий всю необходимую инфу о юзере
 
-        UserProfileDTO userProfileDTO = userMapper.toUserProfileDto(user, token);
+        UserProfileDTO userProfileDTO = userMapper.toUserProfileDto(user, token, refreshToken.getToken());
         userProfileDTO.setToken(token);
 
         return IamResponse.createSuccessfulWithNewToken(userProfileDTO);
@@ -65,7 +67,7 @@ public class AuthServiceImpl implements AuthService {
         // генерируем новый access токен через jwt токен провайдер
 
         return IamResponse.createSuccessfulWithNewToken(
-                userMapper.toUserProfileDto(user, accessToken)
+                userMapper.toUserProfileDto(user, accessToken, refreshToken.getToken())
         );
         // возвращаем всё это дело через iamresponse
         // пользователю не нужно вводить логин и пароль и он просто отправляет рефреш токен и получает новую пару токенов
