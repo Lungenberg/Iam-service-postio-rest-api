@@ -4,12 +4,14 @@ import com.post_hub.iam_service.mapper.UserMapper;
 import com.post_hub.iam_service.model.constants.ApiErrorMessage;
 import com.post_hub.iam_service.model.dto.user.LoginRequest;
 import com.post_hub.iam_service.model.dto.user.UserProfileDTO;
+import com.post_hub.iam_service.model.entities.RefreshToken;
 import com.post_hub.iam_service.model.entities.User;
 import com.post_hub.iam_service.model.exception.InvalidDataException;
 import com.post_hub.iam_service.model.response.IamResponse;
 import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.security.JwtTokenProvider;
 import com.post_hub.iam_service.service.AuthService;
+import com.post_hub.iam_service.service.RefreshTokenService;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +28,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserMapper userMapper;
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthenticationManager authenticationManager;
+    private final RefreshTokenService refreshTokenService;
 
     @Override
     public IamResponse<UserProfileDTO> login(@NotNull LoginRequest request) {
@@ -49,4 +52,40 @@ public class AuthServiceImpl implements AuthService {
 
         return IamResponse.createSuccessfulWithNewToken(userProfileDTO);
     }
+
+    @Override
+    public IamResponse<UserProfileDTO> refreshAccessToken(String refreshTokenValue) {
+        RefreshToken refreshToken = refreshTokenService.validateAndRefreshToken(refreshTokenValue);
+        // сначала валидируем токен и рефрешаем
+
+        User user = refreshToken.getUser();
+        // получаем пользователя, которому принадлежит токен
+
+        String accessToken = jwtTokenProvider.generateToken(user);
+        // генерируем новый access токен через jwt токен провайдер
+
+        return IamResponse.createSuccessfulWithNewToken(
+                userMapper.toUserProfileDto(user, accessToken)
+        );
+        // возвращаем всё это дело через iamresponse
+        // пользователю не нужно вводить логин и пароль и он просто отправляет рефреш токен и получает новую пару токенов
+
+
+
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
