@@ -9,4 +9,7 @@ public interface AuthService {
     IamResponse<UserProfileDTO> login(LoginRequest request);
     // точка входа для логина
     // возвращает UserProfileDTO с токеном
+
+    IamResponse<UserProfileDTO> refreshAccessToken(String refreshToken);
+    // метод позволяет юзеру получить новый access токен без ввода логина, если у него уже имеется валидный refresh токен
 }
