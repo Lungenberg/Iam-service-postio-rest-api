@@ -22,4 +22,6 @@ public interface UserRepository extends JpaRepository<User, Integer>, JpaSpecifi
 
     Optional<User> findUserByEmail(String email);
     // второй метод для просмотра пользователей администратором
+
+    Optional<User> findByUsername(String username);
 }
