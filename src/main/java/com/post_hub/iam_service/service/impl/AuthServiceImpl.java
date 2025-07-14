@@ -2,23 +2,33 @@ package com.post_hub.iam_service.service.impl;
 
 import com.post_hub.iam_service.mapper.UserMapper;
 import com.post_hub.iam_service.model.constants.ApiErrorMessage;
-import com.post_hub.iam_service.model.dto.user.LoginRequest;
+import com.post_hub.iam_service.model.entities.Role;
+import com.post_hub.iam_service.model.exception.DataExistException;
+import com.post_hub.iam_service.model.exception.NotFoundException;
+import com.post_hub.iam_service.model.request.user.LoginRequest;
 import com.post_hub.iam_service.model.dto.user.UserProfileDTO;
 import com.post_hub.iam_service.model.entities.RefreshToken;
 import com.post_hub.iam_service.model.entities.User;
 import com.post_hub.iam_service.model.exception.InvalidDataException;
+import com.post_hub.iam_service.model.request.user.RegistrationUserRequest;
 import com.post_hub.iam_service.model.response.IamResponse;
+import com.post_hub.iam_service.repositories.RoleRepository;
 import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.security.JwtTokenProvider;
 import com.post_hub.iam_service.service.AuthService;
 import com.post_hub.iam_service.service.RefreshTokenService;
+import com.post_hub.iam_service.service.model.IamServiceUserRole;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 @Slf4j
@@ -29,6 +39,8 @@ public class AuthServiceImpl implements AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthenticationManager authenticationManager;
     private final RefreshTokenService refreshTokenService;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public IamResponse<UserProfileDTO> login(@NotNull LoginRequest request) {
@@ -72,22 +84,44 @@ public class AuthServiceImpl implements AuthService {
         // возвращаем всё это дело через iamresponse
         // пользователю не нужно вводить логин и пароль и он просто отправляет рефреш токен и получает новую пару токенов
 
+    }
 
+    @Override
+    public IamResponse<UserProfileDTO> registerUser(@NotNull RegistrationUserRequest request) {
+        userRepository.findByUsername(request.getUsername()).ifPresent(existingUser -> { // проверяем, есть ли такой юзер
+            throw new DataExistException(ApiErrorMessage.USERNAME_ALREADY_EXISTS.getMessage(request.getUsername()));
+        }); // если существует, выбрасываем исключение
 
+        userRepository.findUserByEmail(request.getEmail()).ifPresent(existingEmail -> { // проверяем, есть ли такой юзер TODO: мейби ошибка
+            throw new DataExistException(ApiErrorMessage.EMAIL_ALREADY_EXISTS.getMessage(request.getEmail()));
+        });
+
+        Role userRole = roleRepository.findByName(IamServiceUserRole.USER.getRole())
+                .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USER_ROLE_NOT_FOUND.getMessage(IamServiceUserRole.USER.getRole())));
+
+        User newUser = userMapper.fromDTO(request);
+        // создаём нового пользователя. Используем маппер, чтобы превратить UserRegistrationRequest (сам запрос) в User
+
+        newUser.setPassword(passwordEncoder.encode(request.getPassword()));
+        Set<Role> roles = new HashSet<>();
+
+        roles.add(userRole); // добавляем роль User
+        newUser.setRoles(roles); // сразу же назначаем
+        userRepository.save(newUser); // сохраняем в базе
+
+        RefreshToken refreshToken = refreshTokenService.generateOrUpdateRefreshToken(newUser);
+        // генерируем токены
+
+        String token = jwtTokenProvider.generateToken(newUser);
+
+        UserProfileDTO userProfileDTO = userMapper.toUserProfileDto(newUser, token, refreshToken.getToken());
+        // генерируем новый access токен с данными юзера
+
+        userProfileDTO.setToken(token);
+
+        return IamResponse.createSuccessfulWithNewToken(userProfileDTO);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
