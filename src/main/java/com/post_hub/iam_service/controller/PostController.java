@@ -20,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
 import java.security.Principal;
 
 @Slf4j // добавляет логгер log для лучшей реализации логирования
@@ -33,7 +34,7 @@ public class PostController {
 
     @GetMapping("${end.point.id}") // метод обрабатывает GET-запрос
     public ResponseEntity<IamResponse<PostDTO>> getPostById(
-            @PathVariable(name = "id") Integer postId) {
+            @PathVariable(name = "id") Integer postId) throws AccessDeniedException {
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
         IamResponse<PostDTO> response = postService.getById(postId);
         return ResponseEntity.ok(response); // упаковывание в HTTP 200
