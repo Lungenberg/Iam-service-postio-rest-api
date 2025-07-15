@@ -54,17 +54,22 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public IamResponse<PostDTO> createPost(@NotNull Integer userId, PostRequest postRequest) {
+    public IamResponse<PostDTO> createPost(@NotNull PostRequest postRequest, String username) {
         if (postRepository.existsByTitle(postRequest.getTitle())) {
             throw new DataExistException(ApiErrorMessage.POST_ALREADY_EXISTS.getMessage(postRequest.getTitle()));
         }
         // проверка на уже существующее название поста
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(userId)));
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USERNAME_NOT_FOUND.getMessage(username)));
 
-        Post post = postMapper.createPost(postRequest, user);
+        Post post = postMapper.createPost(postRequest);
         // postMapper.createPost(postRequest) создаёт Post, заполняя поля, кроме id и created.
+
+        post.setUser(user);
+        // указываем, что пост создал именно этот пользователь
+
+        post.setCreatedBy(username);
 
         Post savedPost = postRepository.save(post);
         // сохранение в бд

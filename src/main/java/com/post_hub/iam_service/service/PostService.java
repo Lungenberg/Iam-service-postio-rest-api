@@ -13,7 +13,7 @@ import org.springframework.data.domain.Pageable;
 public interface PostService {
     IamResponse<PostDTO> getById(@NotNull Integer postId);
 
-    IamResponse<PostDTO> createPost(@NotNull Integer userId, PostRequest postRequest);
+    IamResponse<PostDTO> createPost(@NotNull PostRequest request, String username);
     // обёртка над данными DTO и мета информацией (статус, сообщеиня)
 
     IamResponse<PostDTO> updatePost(@NotNull Integer postId, @NotNull UpdatePostRequest updatePostRequest);
