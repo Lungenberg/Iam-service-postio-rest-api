@@ -16,6 +16,7 @@ import com.post_hub.iam_service.model.response.PaginationResponse;
 import com.post_hub.iam_service.repositories.PostRepository;
 import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.repositories.criteria.PostSearchCriteria;
+import com.post_hub.iam_service.security.validation.AccessValidator;
 import com.post_hub.iam_service.service.PostService;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import org.springframework.data.domain.Pageable;
+
+import java.nio.file.AccessDeniedException;
 import java.time.LocalDateTime;
 
 @Service
@@ -32,10 +35,11 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
     private final PostMapper postMapper;
+    private final AccessValidator accessValidator;
     // spring создаёт бит сервиса, а lombok генерирует конструктор с postRepository и postMapper
 
     @Override
-    public IamResponse<PostDTO> getById (@NotNull Integer postId) {
+    public IamResponse<PostDTO> getById (@NotNull Integer postId) throws AccessDeniedException {
         Post post = postRepository.findByIdAndDeletedFalse(postId) // поиск сущности в бд
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
 //
@@ -81,10 +85,17 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public IamResponse<PostDTO> updatePost(@NotNull Integer postId, @NotNull UpdatePostRequest request) {
+    public IamResponse<PostDTO> updatePost(@NotNull Integer postId, @NotNull UpdatePostRequest request) throws AccessDeniedException {
         Post post = postRepository.findByIdAndDeletedFalse(postId) // поиск сущности в бд
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
         // обработка случая если пост не был найден
+
+        accessValidator.validateAdminOrOwnerAccess(post.getUser().getUsername(), post.getCreatedBy());
+        // перед тем, как вернуть пост пользователю проверяем, имеет ли он к нему доступ. Если нет, выбрасываем ошибку
+
+        if (postRepository.existsByTitle(request.getTitle())) {
+            throw new DataExistException(ApiErrorMessage.POST_ALREADY_EXISTS.getMessage(request.getTitle()));
+        }
 
         postMapper.updatePost(post, request);
 
@@ -98,10 +109,13 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public void softDeletePost(Integer postId) {
+    public void softDeletePost(Integer postId) throws AccessDeniedException {
         Post post = postRepository.findByIdAndDeletedFalse(postId) // поиск сущности в бд
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
         // обработка случая если пост не был найден
+
+        accessValidator.validateAdminOrOwnerAccess(post.getUser().getUsername(), post.getCreatedBy());
+        // перед тем, как вернуть пост пользователю проверяем, имеет ли он к нему доступ. Если нет, выбрасываем ошибку
 
         post.setDeleted(true);
         postRepository.save(post);

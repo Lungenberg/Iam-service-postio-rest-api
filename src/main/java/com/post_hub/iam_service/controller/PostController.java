@@ -20,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
 import java.security.Principal;
 
 @Slf4j // добавляет логгер log для лучшей реализации логирования
@@ -33,7 +34,7 @@ public class PostController {
 
     @GetMapping("${end.point.id}") // метод обрабатывает GET-запрос
     public ResponseEntity<IamResponse<PostDTO>> getPostById(
-            @PathVariable(name = "id") Integer postId) {
+            @PathVariable(name = "id") Integer postId) throws AccessDeniedException {
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
         IamResponse<PostDTO> response = postService.getById(postId);
         return ResponseEntity.ok(response); // упаковывание в HTTP 200
@@ -51,7 +52,7 @@ public class PostController {
     @PutMapping("${end.point.id}")
     public ResponseEntity<IamResponse<PostDTO>> updatePostById(
             @PathVariable(name = "id") Integer postId,
-            @RequestBody @Valid UpdatePostRequest request) {
+            @RequestBody @Valid UpdatePostRequest request) throws AccessDeniedException {
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<PostDTO> updatedPost = postService.updatePost(postId, request);
@@ -62,7 +63,7 @@ public class PostController {
 
     @DeleteMapping("${end.point.id}")
     public ResponseEntity<IamResponse<PostDTO>> softDeletePostById(
-            @PathVariable(name = "id") Integer postId) {
+            @PathVariable(name = "id") Integer postId) throws AccessDeniedException {
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         postService.softDeletePost(postId);
