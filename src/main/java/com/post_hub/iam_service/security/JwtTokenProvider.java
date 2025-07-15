@@ -69,8 +69,10 @@ public class JwtTokenProvider {
         }
     }
 
-    public String getEmail(String token) {
-        return getAllClaimsFromToken(token).getSubject();
+    public String getUsername(String token) {
+        Claims claims = getAllClaimsFromToken(token);
+        return claims.get(AuthentificationConstants.USERNAME, String.class);
+        // теперь можно узнать имя любого авторизованного пользователя, просто передав JWT токен
     }
 
     public List<String> getRoles(String token) {

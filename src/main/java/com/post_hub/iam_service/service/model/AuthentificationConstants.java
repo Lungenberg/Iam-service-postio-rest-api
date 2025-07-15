@@ -10,6 +10,6 @@ public final class AuthentificationConstants {
     public static final String USER_EMAIL = "email";
     public static final String USER_REGISTRATION_STATUS = "userRegistrationStatus";
     public static final String LAST_UPDATE = "lastUpdate";
-    public static final String ROLE = "role";
+    public static final String ROLE = "roles";
 }
 // статический класс с константами, которые используются в JWT при создании токенов

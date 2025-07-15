@@ -20,6 +20,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 @Slf4j // добавляет логгер log для лучшей реализации логирования
 @RestController // все методы возвращают тело ответа
 @Validated
@@ -39,13 +41,10 @@ public class PostController {
 
     @PostMapping("${end.point.create}")
     public ResponseEntity<IamResponse<PostDTO>> createPost(
-            @RequestBody @Valid PostRequest postRequest) {
+            @RequestBody @Valid PostRequest postRequest, Principal principal) { // интерфейс principal автоматически содержит имя текущего пользователя
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
-        // TODO: replace 1 with real user_id
-        int userId = 1;
-
-        IamResponse<PostDTO> response = postService.createPost(userId, postRequest);
+        IamResponse<PostDTO> response = postService.createPost(postRequest, principal.getName());
         return ResponseEntity.ok(response);
     }
 

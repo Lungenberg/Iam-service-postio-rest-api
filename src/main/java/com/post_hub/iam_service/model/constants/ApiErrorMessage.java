@@ -9,6 +9,7 @@ public enum ApiErrorMessage {
     EMAIL_ALREADY_EXISTS("Email with ID: %s already exists"),
     EMAIL_NOT_FOUND("Email: %s was not found"),
     USER_ROLE_NOT_FOUND("Role with ID: %s was not found"),
+    USERNAME_NOT_FOUND("User with ID: %s was not found"),
 
     ERROR_DURING_JWT_PROCESSING("An unexpected error occurred during JWT processing."),
     TOKEN_EXPIRED("Token has expired."),
