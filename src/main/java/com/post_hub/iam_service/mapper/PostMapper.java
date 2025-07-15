@@ -28,9 +28,8 @@ public interface PostMapper { // для каждого поля сушности
     @Mapping(target = "id", ignore = true) // т.к. генерится базой данных
     @Mapping(target = "created", ignore = true) // время добавляется по дефолту
     // защищаем целостность данных и доверяем БД проставить первичный ключ и время.
-    @Mapping(target = "user", source = "user")
-    @Mapping(target = "createdBy", source = "user.username") // поле createdBy должно заполняться именем пользователя
-    Post createPost(PostRequest postRequest, User user); // User user добавляет правило, что пост должен быть связан с пользователем
+
+    Post createPost(PostRequest postRequest);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "created", ignore = true)
