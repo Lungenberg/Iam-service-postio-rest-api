@@ -52,7 +52,7 @@ public class PostController {
     @PutMapping("${end.point.id}")
     public ResponseEntity<IamResponse<PostDTO>> updatePostById(
             @PathVariable(name = "id") Integer postId,
-            @RequestBody @Valid UpdatePostRequest request) {
+            @RequestBody @Valid UpdatePostRequest request) throws AccessDeniedException {
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<PostDTO> updatedPost = postService.updatePost(postId, request);
@@ -63,7 +63,7 @@ public class PostController {
 
     @DeleteMapping("${end.point.id}")
     public ResponseEntity<IamResponse<PostDTO>> softDeletePostById(
-            @PathVariable(name = "id") Integer postId) {
+            @PathVariable(name = "id") Integer postId) throws AccessDeniedException {
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         postService.softDeletePost(postId);
