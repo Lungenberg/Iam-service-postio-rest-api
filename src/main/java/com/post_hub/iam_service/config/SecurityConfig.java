@@ -1,7 +1,10 @@
 package com.post_hub.iam_service.config;
 
+import com.post_hub.iam_service.IamServiceApplication;
 import com.post_hub.iam_service.security.filter.JwtRequestFilter;
+import com.post_hub.iam_service.security.handler.AccessRestrictionHandler;
 import com.post_hub.iam_service.service.UserService;
+import com.post_hub.iam_service.service.model.IamServiceUserRole;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -36,6 +39,7 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 public class SecurityConfig {
     private final JwtRequestFilter jwtRequestFilter;
+    private final AccessRestrictionHandler accessRestrictionHandler;
 
     private static final String POST = "POST";
     private static final String GET = "GET";
@@ -55,10 +59,19 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(NOT_SECURED_URLS).permitAll()
+
+//                        .requestMatchers(get("/users/all")).hasAnyAuthority(adminAccessSecurityRoles())
+//                        .requestMatchers(get("/posts/all")).hasAnyAuthority(adminAccessSecurityRoles())
+
+                        .requestMatchers(post("/users/create")).hasAnyAuthority(adminAccessSecurityRoles())
+                                // ограничиваем доступ к эндопоинтам и сразу проверяем наличие нужных админских ролей
+
+
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                        .accessDeniedHandler(accessRestrictionHandler)
                 )
                 .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -86,6 +99,35 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManagerBean(AuthenticationConfiguration authenticationConfiguration) throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
+
+    private String[] adminAccessSecurityRoles() {
+        return new String[] {
+                IamServiceUserRole.SUPER_ADMIN.name(),
+                IamServiceUserRole.ADMIN.name()
+        };
+        // Метод возвращает массив из ролей, у которых есть доступ ко всем эндпоинтам
+    }
+
+    private static AntPathRequestMatcher get(String pattern) {
+        return new AntPathRequestMatcher(pattern, GET);
+    }
+    // метод, который принимает путь к ресурсу и указывает, что он будет доступен по GET запросу
+
+    private static AntPathRequestMatcher post(String pattern) {
+        return new AntPathRequestMatcher(pattern, POST);
+    }
+
 }
 // теперь Spring Security знает, как проверять пароли и где искать пользователей
+
+
+
+
+
+
+
+
+
+
+
 
