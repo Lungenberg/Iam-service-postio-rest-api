@@ -11,6 +11,8 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
+import java.nio.file.AccessDeniedException;
+
 
 public interface UserService extends UserDetailsService {
     // теперь наследует интерфейс, который предоставляет данные о пользователе для аутентификации
@@ -19,9 +21,9 @@ public interface UserService extends UserDetailsService {
 
     IamResponse<UserDTO> createUser(@NotNull NewUserRequest newUserRequest);
 
-    IamResponse<UserDTO> updateUser(@NotNull Integer postId, @NotNull UpdateUserRequest updateUserRequest);
+    IamResponse<UserDTO> updateUser(@NotNull Integer postId, @NotNull UpdateUserRequest updateUserRequest) throws AccessDeniedException;
 
-    void softDeleteUser(Integer userId);
+    void softDeleteUser(Integer userId) throws AccessDeniedException;
 
     IamResponse<PaginationResponse<UserSearchDTO>> findAllUsers(Pageable pageable);
 
