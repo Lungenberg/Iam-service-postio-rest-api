@@ -90,7 +90,7 @@ public class PostServiceImpl implements PostService {
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
         // обработка случая если пост не был найден
 
-        accessValidator.validateAdminOrOwnerAccess(post.getUser().getUsername(), post.getCreatedBy());
+        accessValidator.validateAdminOrOwnerAccess(post.getUser().getId());
         // перед тем, как вернуть пост пользователю проверяем, имеет ли он к нему доступ. Если нет, выбрасываем ошибку
 
         if (postRepository.existsByTitle(request.getTitle())) {
@@ -114,7 +114,7 @@ public class PostServiceImpl implements PostService {
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
         // обработка случая если пост не был найден
 
-        accessValidator.validateAdminOrOwnerAccess(post.getUser().getUsername(), post.getCreatedBy());
+        accessValidator.validateAdminOrOwnerAccess(post.getUser().getId());
         // перед тем, как вернуть пост пользователю проверяем, имеет ли он к нему доступ. Если нет, выбрасываем ошибку
 
         post.setDeleted(true);
