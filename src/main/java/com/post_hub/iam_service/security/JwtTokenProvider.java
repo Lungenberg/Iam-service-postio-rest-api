@@ -75,6 +75,12 @@ public class JwtTokenProvider {
         // теперь можно узнать имя любого авторизованного пользователя, просто передав JWT токен
     }
 
+    public String getUserId(String token) {
+        Claims claims = getAllClaimsFromToken(token);
+        return String.valueOf(claims.get(AuthentificationConstants.USER_ID));
+        // теперь можно узнать айди любого авторизованного пользователя, просто передав JWT токен
+    }
+
     public List<String> getRoles(String token) {
         return getAllClaimsFromToken(token).get(AuthentificationConstants.ROLE, List.class);
         // достаём список ролей по ключу ROLE
