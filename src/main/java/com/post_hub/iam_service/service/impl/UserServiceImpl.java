@@ -18,6 +18,7 @@ import com.post_hub.iam_service.model.response.PaginationResponse;
 import com.post_hub.iam_service.repositories.RoleRepository;
 import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.repositories.criteria.UserSearchCriteria;
+import com.post_hub.iam_service.security.validation.AccessValidator;
 import com.post_hub.iam_service.service.UserService;
 import com.post_hub.iam_service.service.model.IamServiceUserRole;
 import jakarta.validation.constraints.NotNull;
@@ -32,6 +33,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -46,6 +48,7 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
+    private final AccessValidator accessValidator;
 
     @Override
     public IamResponse<UserDTO> getById(@NotNull Integer userId) {
@@ -88,9 +91,20 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public IamResponse<UserDTO> updateUser(@NotNull Integer userId, @NotNull UpdateUserRequest updateUserRequest) {
+    public IamResponse<UserDTO> updateUser(@NotNull Integer userId, @NotNull UpdateUserRequest updateUserRequest) throws AccessDeniedException {
         User user = userRepository.findByIdAndDeletedFalse(userId)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USER_NOT_FOUND_BY_ID.getMessage(userId)));
+
+        accessValidator.validateAdminOrOwnerAccess(userId);
+        // если текущий юзер не является владельцем или админом, выбрасывается ошибка
+
+        if (userRepository.existsByUsername(updateUserRequest.getUsername())) {
+            throw new DataExistException(ApiErrorMessage.USERNAME_ALREADY_EXISTS.getMessage(updateUserRequest.getUsername()));
+        }
+
+        if (userRepository.existsByEmail(updateUserRequest.getEmail())) {
+            throw new DataExistException(ApiErrorMessage.EMAIL_ALREADY_EXISTS.getMessage(updateUserRequest.getEmail()));
+        }
 
         userMapper.updateUser(user, updateUserRequest);
 
@@ -104,9 +118,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void softDeleteUser(Integer userId) {
+    public void softDeleteUser(Integer userId) throws AccessDeniedException {
         User user = userRepository.findByIdAndDeletedFalse(userId)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USER_NOT_FOUND_BY_ID.getMessage(userId)));
+
+        accessValidator.validateAdminOrOwnerAccess(userId);
 
         user.setDeleted(true);
         userRepository.save(user);
