@@ -2,6 +2,7 @@ package com.post_hub.iam_service.model.constants;
 
 // перечисление во избежание хардкодинга и его имплементирование в логирование
 public enum ApiErrorMessage {
+
     POST_NOT_FOUND_BY_ID("Post with ID: %s was not found"),
     POST_ALREADY_EXISTS("Post with Title: %s already exists"),
     USER_NOT_FOUND_BY_ID("User with ID: %s was not found"),
@@ -10,6 +11,7 @@ public enum ApiErrorMessage {
     EMAIL_NOT_FOUND("Email: %s was not found"),
     USER_ROLE_NOT_FOUND("Role with ID: %s was not found"),
     USERNAME_NOT_FOUND("User with ID: %s was not found"),
+    COMMENT_NOT_FOUND_BY_ID("Comment with ID: %s was not found"),
 
     ERROR_DURING_JWT_PROCESSING("An unexpected error occurred during JWT processing."),
     TOKEN_EXPIRED("Token has expired."),

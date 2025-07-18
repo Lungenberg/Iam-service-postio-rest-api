@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class PostSearchCriteria implements Specification<Post> {
+
     private final PostSearchRequest request;
 
     public PostSearchCriteria(PostSearchRequest request) {
@@ -62,6 +63,7 @@ public class PostSearchCriteria implements Specification<Post> {
     // предоставляем данный метод для формирования запросов к базе
 
     private void sort(Root<Post> root, CriteriaBuilder criteriaBuilder, CriteriaQuery<?> query) {
+
         if (Objects.nonNull(request.getSortField())) {
             switch (request.getSortField()) {
                 case TITLE -> query.orderBy(criteriaBuilder.desc(root.get(Post.TITLE_NAME_FIELD)));

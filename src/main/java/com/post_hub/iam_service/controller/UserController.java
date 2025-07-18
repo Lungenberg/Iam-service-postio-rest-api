@@ -33,6 +33,7 @@ public class UserController {
     @GetMapping("${end.point.id}")
     public ResponseEntity<IamResponse<UserDTO>> getUserById(
             @PathVariable(name = "id") Integer userId) {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<UserDTO> response = userService.getById(userId);
@@ -42,6 +43,7 @@ public class UserController {
     @PostMapping("${end.point.create}")
     public ResponseEntity<IamResponse<UserDTO>> createUser(
             @RequestBody @Validated NewUserRequest request) {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<UserDTO> response = userService.createUser(request);
@@ -52,6 +54,7 @@ public class UserController {
     public ResponseEntity<IamResponse<UserDTO>> updateUserById(
             @PathVariable(name = "id") Integer userId,
             @RequestBody @Valid UpdateUserRequest updateUserRequest) throws AccessDeniedException {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<UserDTO> updatedUser = userService.updateUser(userId, updateUserRequest);
@@ -62,6 +65,7 @@ public class UserController {
     @DeleteMapping("${end.point.id}")
     public ResponseEntity<Void> softDeleteUserById(
             @PathVariable(name = "id") Integer userId) throws AccessDeniedException {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         userService.softDeleteUser(userId);
@@ -72,6 +76,7 @@ public class UserController {
     public ResponseEntity<IamResponse<PaginationResponse<UserSearchDTO>>> getAllUsers(
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "limit", defaultValue = "10") int limit) {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         Pageable pageable = PageRequest.of(page, limit);
@@ -86,6 +91,7 @@ public class UserController {
             @RequestBody @Valid UserSearchRequest request,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "limit", defaultValue = "10") int limit) {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         Pageable pageable = PageRequest.of(page, limit);

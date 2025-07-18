@@ -40,6 +40,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
     @Override
     public RefreshToken validateAndRefreshToken(String refreshTokenRequest) {
+
         RefreshToken refreshToken = refreshTokenRepository.findByToken(refreshTokenRequest)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.NOT_FOUND_REFRESH_TOKEN.getMessage()));
         // сначала берем рефреш токен из базы

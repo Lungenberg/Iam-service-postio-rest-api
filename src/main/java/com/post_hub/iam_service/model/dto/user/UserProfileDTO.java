@@ -12,6 +12,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 public class UserProfileDTO implements Serializable {
+
     private Integer id;
     private String username;
     private String email;

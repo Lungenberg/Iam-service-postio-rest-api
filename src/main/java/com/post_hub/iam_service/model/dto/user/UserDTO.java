@@ -15,6 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 
 public class UserDTO implements Serializable {
+
     private Integer id;
     private String username;
     private String email;

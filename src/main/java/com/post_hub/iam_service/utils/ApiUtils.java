@@ -15,6 +15,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 // базовый метод для определения названия поста
 public class ApiUtils {
+
     private final JwtTokenProvider jwtTokenProvider;
 
     public static String getMethodName() {
@@ -26,6 +27,7 @@ public class ApiUtils {
     }
 
     public static Cookie createAuthCookie(String value) {
+
         Cookie authorizationCookie = new Cookie(HttpHeaders.AUTHORIZATION, value);
         authorizationCookie.setHttpOnly(true); // secure настройки
         authorizationCookie.setSecure(true);
@@ -45,6 +47,7 @@ public class ApiUtils {
     }
 
     public Integer getUserIdFromAuthentication() {
+
         String jwtToken = SecurityContextHolder.getContext().getAuthentication().getCredentials().toString();
 
         return Integer.parseInt(jwtTokenProvider.getUserId(jwtToken));

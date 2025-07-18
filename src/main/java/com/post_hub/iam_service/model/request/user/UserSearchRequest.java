@@ -8,6 +8,7 @@ import java.io.Serializable;
 @Data
 
 public class UserSearchRequest implements Serializable {
+
     private String username;
     private String email;
     private String registration_status;

@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PasswordUtils {
+
     public static boolean isNotValidPassword(String password) {
         if (password == null || password.isEmpty() || password.trim().isEmpty()) {
             return true;

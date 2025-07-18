@@ -19,6 +19,7 @@ import java.util.List;
 @NoArgsConstructor
 
 public class User {
+
     public static final String ID_FIELD = "id";
     public static final String USERNAME_FIELD = "username";
     public static final String EMAIL_FIELD = "email";

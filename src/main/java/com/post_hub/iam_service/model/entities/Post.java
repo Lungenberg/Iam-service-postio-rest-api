@@ -13,6 +13,7 @@ import java.util.Date;
 @Setter
 
 public class Post {
+
     public static final String ID_FIELD = "id";
     public static final String TITLE_NAME_FIELD = "title";
     public static final String CONTENT_NAME_FIELD = "content";

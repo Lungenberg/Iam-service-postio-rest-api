@@ -21,12 +21,14 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping("${end.point.auth}")
 public class AuthController {
+
     private final AuthService authService;
 
     @PostMapping("${end.point.login}")
     public ResponseEntity<?> login (
             @RequestBody @Valid LoginRequest request,
             HttpServletResponse response) { // для записи куки
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<UserProfileDTO> result = authService.login(request);
@@ -43,6 +45,7 @@ public class AuthController {
     public ResponseEntity<IamResponse<UserProfileDTO>> refreshToken(
             @RequestParam(name = "token") String refreshToken,
             HttpServletResponse response) {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<UserProfileDTO> result = authService.refreshAccessToken(refreshToken);
@@ -58,6 +61,7 @@ public class AuthController {
     public ResponseEntity<?> register(
             @RequestBody @Valid RegistrationUserRequest request,
             HttpServletResponse response) {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<UserProfileDTO> result = authService.registerUser(request);

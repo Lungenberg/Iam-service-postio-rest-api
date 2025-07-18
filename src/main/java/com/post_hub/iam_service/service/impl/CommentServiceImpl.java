@@ -1,21 +1,31 @@
 package com.post_hub.iam_service.service.impl;
 
+import com.post_hub.iam_service.mapper.CommentMapper;
+import com.post_hub.iam_service.model.constants.ApiErrorMessage;
+import com.post_hub.iam_service.model.dto.comment.CommentDTO;
+import com.post_hub.iam_service.model.entities.Comment;
+import com.post_hub.iam_service.model.exception.NotFoundException;
+import com.post_hub.iam_service.model.response.IamResponse;
+import com.post_hub.iam_service.repositories.CommentRepository;
 import com.post_hub.iam_service.service.CommentService;
-import org.springframework.context.annotation.Primary;
+import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-
+@Slf4j
 @Service
-@Primary // Выбирает данную реализацию по умолчанию
+@RequiredArgsConstructor
 public class CommentServiceImpl implements CommentService {
 
-    private final List<String> comments = new ArrayList<>();
+    private final CommentRepository commentRepository;
+    private final CommentMapper commentMapper;
 
     @Override
-    public void createComment(String commentContent) {
-        comments.add(commentContent);
-        System.out.println("Default comment created: " + commentContent.toUpperCase());
+    public IamResponse<CommentDTO> getCommentById(@NotNull Integer commentId) {
+        Comment comment = commentRepository.findByIdAndDeletedFalse(commentId)
+                .orElseThrow(() -> new NotFoundException(ApiErrorMessage.COMMENT_NOT_FOUND_BY_ID.getMessage()));
+
+        return IamResponse.createSuccessful(commentMapper.toCommentDTO(comment));
     }
 }
