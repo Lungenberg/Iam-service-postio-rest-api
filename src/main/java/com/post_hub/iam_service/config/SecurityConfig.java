@@ -46,6 +46,7 @@ public class SecurityConfig {
 
 
     private static final AntPathRequestMatcher[] NOT_SECURED_URLS = new AntPathRequestMatcher[] {
+
             new AntPathRequestMatcher("/auth/login", POST),
             new AntPathRequestMatcher("/auth/register", POST),
             new AntPathRequestMatcher("/auth/refresh/token", GET),
@@ -54,6 +55,7 @@ public class SecurityConfig {
 
     @Bean // бин определяется, как будут обрабатываться запросы и какие эндпоинты защищены, а какие похуй
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
         http
                 .csrf(AbstractHttpConfigurer::disable) // отключение защиты от CSRF
                 .authorizeHttpRequests(auth -> auth
@@ -87,7 +89,9 @@ public class SecurityConfig {
     }
 
     @Bean
-    public DaoAuthenticationProvider daoAuthenticationProvider(UserService userService) {  // userService для поиска юзера в базе
+    public DaoAuthenticationProvider daoAuthenticationProvider(UserService userService) {
+
+        // userService для поиска юзера в базе
         DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider();
         daoAuthenticationProvider.setPasswordEncoder(passwordEncoder()); // сравнивает зашифрованные пароли
         daoAuthenticationProvider.setUserDetailsService(userService);
@@ -101,6 +105,7 @@ public class SecurityConfig {
     }
 
     private String[] adminAccessSecurityRoles() {
+
         return new String[] {
                 IamServiceUserRole.SUPER_ADMIN.name(),
                 IamServiceUserRole.ADMIN.name()

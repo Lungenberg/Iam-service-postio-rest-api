@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 public class JwtTokenProvider {
+
     private final SecretKey secretKey; // ключ для подписи или валидации JWT
     private final Long jwtValidityInMilliseconds; // время жизни токена
 
@@ -34,6 +35,7 @@ public class JwtTokenProvider {
     }
 
     public String generateToken(@NonNull User user) {
+
         Map<String, Object> claims = new HashMap<>();
         claims.put(AuthentificationConstants.USER_ID, user.getId());
         claims.put(AuthentificationConstants.USERNAME, user.getUsername());
@@ -53,11 +55,13 @@ public class JwtTokenProvider {
     }
 
     public String refreshToken(String token) {
+
         Claims claims = getAllClaimsFromToken(token); // читаем все клеймы
         return createToken(claims, claims.getSubject()); // создаём новый токен с теми же данными
     }
 
     public boolean validateToken(String token) {
+
         try {
             Jws<Claims> claims = Jwts.parserBuilder()
                     .setSigningKey(secretKey)
@@ -70,12 +74,14 @@ public class JwtTokenProvider {
     }
 
     public String getUsername(String token) {
+
         Claims claims = getAllClaimsFromToken(token);
         return claims.get(AuthentificationConstants.USERNAME, String.class);
         // теперь можно узнать имя любого авторизованного пользователя, просто передав JWT токен
     }
 
     public String getUserId(String token) {
+
         Claims claims = getAllClaimsFromToken(token);
         return String.valueOf(claims.get(AuthentificationConstants.USER_ID));
         // теперь можно узнать айди любого авторизованного пользователя, просто передав JWT токен
@@ -87,6 +93,7 @@ public class JwtTokenProvider {
     }
 
     private Claims getAllClaimsFromToken(String token) {
+
         try {
             return Jwts.parserBuilder()
                     .setSigningKey(secretKey)
@@ -99,12 +106,14 @@ public class JwtTokenProvider {
     }
 
     private SecretKey getKey(String secretKey64) {
+
         byte[] decode64 = Decoders.BASE64.decode(secretKey64);
         return Keys.hmacShaKeyFor(decode64);
     }
     // дешифрует Base64-строку в байты и преобразует в SecretKey для HMAC.
 
     private String createToken(Map<String, Object> claims, String subject) {
+
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(subject)

@@ -14,6 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 
 public class PaginationResponse<T> implements Serializable {
+
     private List<T> content;
     private Pagination pagination;
 

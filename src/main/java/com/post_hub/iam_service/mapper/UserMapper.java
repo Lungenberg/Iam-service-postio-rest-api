@@ -56,6 +56,7 @@ public interface UserMapper {
     User fromDTO(RegistrationUserRequest request);
 
     default List<RoleDTO> mapRoles(Collection<Role> roles) {
+
         return roles.stream()
                 .map(role -> new RoleDTO(role.getId(), role.getName()))
                 .toList();

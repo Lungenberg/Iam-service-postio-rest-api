@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import java.nio.file.AccessDeniedException;
 
 public interface PostService {
+
     IamResponse<PostDTO> getById(@NotNull Integer postId) throws AccessDeniedException;
 
     IamResponse<PostDTO> createPost(@NotNull PostRequest request, String username);

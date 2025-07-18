@@ -18,6 +18,7 @@ public class AccessRestrictionHandler implements AccessDeniedHandler {
     public void handle(HttpServletRequest request,
                        HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException, ServletException {
+
         response.setStatus(HttpStatus.FORBIDDEN.value());
         response.getWriter().write(ApiErrorMessage.HAVE_NO_ACCESS.getMessage());
     }

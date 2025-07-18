@@ -34,6 +34,7 @@ import java.util.Set;
 @Slf4j
 @AllArgsConstructor
 public class AuthServiceImpl implements AuthService {
+
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final JwtTokenProvider jwtTokenProvider;
@@ -45,6 +46,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public IamResponse<UserProfileDTO> login(@NotNull LoginRequest request) {
+
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
@@ -70,6 +72,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public IamResponse<UserProfileDTO> refreshAccessToken(String refreshTokenValue) {
+
         RefreshToken refreshToken = refreshTokenService.validateAndRefreshToken(refreshTokenValue);
         // сначала валидируем токен и рефрешаем
 
@@ -89,6 +92,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public IamResponse<UserProfileDTO> registerUser(@NotNull RegistrationUserRequest request) {
+
         accessValidator.validateNewUser(
                 request.getUsername(),
                 request.getEmail(),

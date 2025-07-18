@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 
 public class Comment {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;

@@ -92,6 +92,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public IamResponse<UserDTO> updateUser(@NotNull Integer userId, @NotNull UpdateUserRequest updateUserRequest) throws AccessDeniedException {
+
         User user = userRepository.findByIdAndDeletedFalse(userId)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USER_NOT_FOUND_BY_ID.getMessage(userId)));
 
@@ -119,6 +120,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void softDeleteUser(Integer userId) throws AccessDeniedException {
+
         User user = userRepository.findByIdAndDeletedFalse(userId)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USER_NOT_FOUND_BY_ID.getMessage(userId)));
 
@@ -130,6 +132,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public IamResponse<PaginationResponse<UserSearchDTO>> findAllUsers(Pageable pageable) {
+
         Page<UserSearchDTO> users = userRepository.findAll(pageable)
                 .map(userMapper::toUserSearchDTO);
 
@@ -148,6 +151,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public IamResponse<PaginationResponse<UserSearchDTO>> searchUsers(UserSearchRequest request, Pageable pageable) {
+
         Specification<User> specification = new UserSearchCriteria(request);
 
         Page<UserSearchDTO> usersPage = userRepository.findAll(specification, pageable)
@@ -172,6 +176,7 @@ public class UserServiceImpl implements UserService {
     }
 
     static UserDetails getUserDetails(String email, UserRepository userRepository) {
+
         User user = userRepository.findUserByEmail(email)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.EMAIL_NOT_FOUND.getMessage()));
 
