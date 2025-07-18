@@ -17,6 +17,7 @@ import java.io.Serializable;
 // класс оборачивает ответ сервиса в единый тип, чтобы контроллеры работали с единым форматом.
 // универсальность достигается благодаря дженерикам, но также накладывается ограничение на сериализацию
 public class IamResponse<P extends Serializable> implements Serializable {
+
     private String message;
     private P payload; // сами данные объекта
     private boolean success; // флаг сообщающий об успешности запроса

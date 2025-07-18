@@ -55,6 +55,7 @@ public class UserSearchCriteria implements Specification<User> {
     }
 
     private void sort(Root<User> root, CriteriaBuilder cb, CriteriaQuery<?> query) {
+
         if (Objects.nonNull(request.getSortField())) {
             switch (request.getSortField()) {
                 case USERNAME -> query.orderBy(cb.asc(root.get(User.USERNAME_FIELD)));

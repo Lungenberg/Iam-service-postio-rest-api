@@ -30,6 +30,7 @@ public class CommonControllerAdvice {
     @ExceptionHandler
     @ResponseBody
     protected ResponseEntity<String> handleNotFoundException(NotFoundException ex) {
+
         logStackTrace(ex);
 
         return ResponseEntity
@@ -40,6 +41,7 @@ public class CommonControllerAdvice {
     @ExceptionHandler(DataExistException.class)
     @ResponseBody
     protected ResponseEntity<String> handleDataExistException(DataExistException ex) {
+
         logStackTrace(ex);
 
         return ResponseEntity
@@ -49,6 +51,7 @@ public class CommonControllerAdvice {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
+
         logStackTrace(ex);
 
         Map<String, String> errors = new HashMap<>(); // коллекция map для сборки всех ошибок
@@ -63,6 +66,7 @@ public class CommonControllerAdvice {
     @ExceptionHandler(AuthenticationException.class)
     @ResponseBody
     protected ResponseEntity<String> handleAuthenticationException(AuthenticationException ex) {
+
         logStackTrace(ex);
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
@@ -72,6 +76,7 @@ public class CommonControllerAdvice {
     @ExceptionHandler(InvalidDataException.class)
     @ResponseBody
     protected ResponseEntity<String> handleInvalidDataException(InvalidDataException ex) {
+
         logStackTrace(ex);
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
@@ -88,6 +93,7 @@ public class CommonControllerAdvice {
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseBody
     protected ResponseEntity<String> handleAccessDeniedException(AccessDeniedException ex) {
+
         logStackTrace(ex);
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
@@ -95,6 +101,7 @@ public class CommonControllerAdvice {
     }
 
     private void logStackTrace(Exception ex) {
+
         StringBuilder stackTrace = new StringBuilder();
 
         stackTrace.append(ApiConstants.ANSI_RED);

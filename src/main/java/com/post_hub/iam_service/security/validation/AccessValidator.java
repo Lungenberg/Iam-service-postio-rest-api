@@ -42,6 +42,7 @@ public class AccessValidator {
     }
 
     public boolean isAdminOrSuperAdmin(Integer userId) {
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USER_NOT_FOUND_BY_ID.getMessage(userId)));
 
@@ -53,6 +54,7 @@ public class AccessValidator {
     }
 
     public void validateAdminOrOwnerAccess(Integer ownerId) throws AccessDeniedException {
+
         Integer currentUserId = apiUtils.getUserIdFromAuthentication();
 
         if (!currentUserId.equals(ownerId) && !isAdminOrSuperAdmin(currentUserId)) {

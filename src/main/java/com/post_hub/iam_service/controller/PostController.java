@@ -30,11 +30,13 @@ import java.security.Principal;
 @RequestMapping("${end.point.posts}") // базовый путь для всех запросов
 
 public class PostController {
+
     private final PostService postService;
 
     @GetMapping("${end.point.id}") // метод обрабатывает GET-запрос
     public ResponseEntity<IamResponse<PostDTO>> getPostById(
             @PathVariable(name = "id") Integer postId) throws AccessDeniedException {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
         IamResponse<PostDTO> response = postService.getById(postId);
         return ResponseEntity.ok(response); // упаковывание в HTTP 200
@@ -42,7 +44,8 @@ public class PostController {
 
     @PostMapping("${end.point.create}")
     public ResponseEntity<IamResponse<PostDTO>> createPost(
-            @RequestBody @Valid PostRequest postRequest, Principal principal) { // интерфейс principal автоматически содержит имя текущего пользователя
+            @RequestBody @Valid PostRequest postRequest, Principal principal) {
+        // интерфейс principal автоматически содержит имя текущего пользователя
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<PostDTO> response = postService.createPost(postRequest, principal.getName());
@@ -53,6 +56,7 @@ public class PostController {
     public ResponseEntity<IamResponse<PostDTO>> updatePostById(
             @PathVariable(name = "id") Integer postId,
             @RequestBody @Valid UpdatePostRequest request) throws AccessDeniedException {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<PostDTO> updatedPost = postService.updatePost(postId, request);
@@ -64,6 +68,7 @@ public class PostController {
     @DeleteMapping("${end.point.id}")
     public ResponseEntity<IamResponse<PostDTO>> softDeletePostById(
             @PathVariable(name = "id") Integer postId) throws AccessDeniedException {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         postService.softDeletePost(postId);
@@ -73,7 +78,8 @@ public class PostController {
     @GetMapping("${end.point.all}") // spring обрабатывает get запрос
     public ResponseEntity<IamResponse<PaginationResponse<PostSearchDTO>>> getAllPosts(
             @RequestParam(name = "page", defaultValue = "0") int page, // номер страницы
-            @RequestParam(name = "limit", defaultValue = "10") int limit) { // лимит
+            @RequestParam(name = "limit", defaultValue = "10") int limit) {// лимит
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName()); // На уровне TRACE пишем в логи, что мы зашли в этот метод.
         // ResponseEntity<…> — универсальный «конверт» HTTP-ответа с кодом статуса и телом.
         // Обёртка IamResponse для стандартизированного JSON (статус, сообщение, данные).
@@ -93,6 +99,7 @@ public class PostController {
             @RequestBody @Valid PostSearchRequest request,
             @RequestParam(name = "page", defaultValue = "0") int page, // номер страницы
             @RequestParam(name = "limit", defaultValue = "10") int limit) {
+
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         Pageable pageable = PageRequest.of(page, limit);

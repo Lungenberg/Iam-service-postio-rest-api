@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 public class JwtRequestFilter extends OncePerRequestFilter {
+
     private static final String AUTHORIZATION_HEADER = "Authorization"; // имя http заголовка
     private static final String BEARER_PREFIX = "Bearer ";
     private static final String LOGIN_PATH = "/auth/login"; // пути, где обработка происходит иначе
@@ -72,12 +73,17 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                 }
 
             } catch (ExpiredJwtException e) {
+
                 handleTokenExpiration(requestURI, jwt, response);
                 return;
+
             } catch (SignatureException | MalformedJwtException e) {
+
                 handleSignatureException(response);
                 return;
+
             } catch (Exception e) {
+
                 handleUnexpectedException(response, e);
                 return;
             }
@@ -86,7 +92,9 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     }
 
     private void handleTokenExpiration(String requestURI, String jwt, HttpServletResponse response) throws IOException {
+
         if (isAuthEndpoint(requestURI)) {
+
             String refreshedToken = jwtTokenProvider.refreshToken(jwt);
             response.setHeader(AUTHORIZATION_HEADER, BEARER_PREFIX + refreshedToken);
         } else {
@@ -99,11 +107,13 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     }
 
     private void handleUnexpectedException(HttpServletResponse response, Exception e) throws IOException {
+
         log.error(ApiErrorMessage.ERROR_DURING_JWT_PROCESSING.getMessage(), e);
         sendErrorResponse(response, HttpStatus.INTERNAL_SERVER_ERROR, ApiErrorMessage.UNEXPECTED_ERROR_OCCURRED.getMessage());
     }
 
     private void sendErrorResponse(HttpServletResponse response, HttpStatus status, String message) throws IOException {
+
         response.setStatus(status.value());
         response.getWriter().write(message);
     }

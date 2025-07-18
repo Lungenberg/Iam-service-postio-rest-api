@@ -32,6 +32,7 @@ import java.time.LocalDateTime;
 @Service
 @RequiredArgsConstructor
 public class PostServiceImpl implements PostService {
+
     private final PostRepository postRepository;
     private final UserRepository userRepository;
     private final PostMapper postMapper;
@@ -40,6 +41,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public IamResponse<PostDTO> getById (@NotNull Integer postId) throws AccessDeniedException {
+
         Post post = postRepository.findByIdAndDeletedFalse(postId) // поиск сущности в бд
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
 //
@@ -59,6 +61,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public IamResponse<PostDTO> createPost(@NotNull PostRequest postRequest, String username) {
+
         if (postRepository.existsByTitle(postRequest.getTitle())) {
             throw new DataExistException(ApiErrorMessage.POST_ALREADY_EXISTS.getMessage(postRequest.getTitle()));
         }
@@ -86,6 +89,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public IamResponse<PostDTO> updatePost(@NotNull Integer postId, @NotNull UpdatePostRequest request) throws AccessDeniedException {
+
         Post post = postRepository.findByIdAndDeletedFalse(postId) // поиск сущности в бд
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
         // обработка случая если пост не был найден
@@ -110,6 +114,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public void softDeletePost(Integer postId) throws AccessDeniedException {
+
         Post post = postRepository.findByIdAndDeletedFalse(postId) // поиск сущности в бд
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(postId)));
         // обработка случая если пост не был найден
@@ -123,6 +128,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public IamResponse<PaginationResponse<PostSearchDTO>> findAllPosts(Pageable pageable) {
+
         Page<PostSearchDTO> posts = postRepository.findAll(pageable)
                 .map(postMapper::toPostSearchDTO);
         // получаем сырые данные из репозитория и сразу же переводим каждую сущность в DTO объект
@@ -141,6 +147,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public IamResponse<PaginationResponse<PostSearchDTO>> searchPosts(PostSearchRequest request, Pageable pageable) {
+
         Specification<Post> specification = new PostSearchCriteria(request);
         Page<PostSearchDTO> posts = postRepository.findAll(specification, pageable)
                 .map(postMapper::toPostSearchDTO);
