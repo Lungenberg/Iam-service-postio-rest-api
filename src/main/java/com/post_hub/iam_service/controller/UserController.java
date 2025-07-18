@@ -19,6 +19,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
+
 @Slf4j
 @RestController
 @Validated
@@ -49,7 +51,7 @@ public class UserController {
     @PutMapping("${end.point.id}")
     public ResponseEntity<IamResponse<UserDTO>> updateUserById(
             @PathVariable(name = "id") Integer userId,
-            @RequestBody @Valid UpdateUserRequest updateUserRequest) {
+            @RequestBody @Valid UpdateUserRequest updateUserRequest) throws AccessDeniedException {
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         IamResponse<UserDTO> updatedUser = userService.updateUser(userId, updateUserRequest);
@@ -59,7 +61,7 @@ public class UserController {
 
     @DeleteMapping("${end.point.id}")
     public ResponseEntity<Void> softDeleteUserById(
-            @PathVariable(name = "id") Integer userId) {
+            @PathVariable(name = "id") Integer userId) throws AccessDeniedException {
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
         userService.softDeleteUser(userId);
