@@ -8,6 +8,7 @@ import com.post_hub.iam_service.model.entities.Post;
 import com.post_hub.iam_service.model.entities.User;
 import com.post_hub.iam_service.model.exception.NotFoundException;
 import com.post_hub.iam_service.model.request.comment.CommentRequest;
+import com.post_hub.iam_service.model.request.comment.UpdateCommentRequest;
 import com.post_hub.iam_service.model.response.IamResponse;
 import com.post_hub.iam_service.repositories.CommentRepository;
 import com.post_hub.iam_service.repositories.PostRepository;
@@ -19,6 +20,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 @Slf4j
 @Service
@@ -44,6 +47,7 @@ public class CommentServiceImpl implements CommentService {
     public IamResponse<CommentDTO> createComment(@NotNull CommentRequest request) {
 
         Integer userId = apiUtils.getUserIdFromAuthentication();
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USER_NOT_FOUND_BY_ID.getMessage(userId)));
 
@@ -51,9 +55,34 @@ public class CommentServiceImpl implements CommentService {
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(request.getPostId())));
 
         Comment comment = commentMapper.createComment(request, user, post);
+
         comment = commentRepository.save(comment);
+
         postRepository.save(post);
 
         return IamResponse.createSuccessful(commentMapper.toCommentDTO(comment));
     }
+
+    @Override
+    public IamResponse<CommentDTO> updateComment(@NotNull Integer commentId, UpdateCommentRequest request) {
+
+        Comment comment = commentRepository.findByIdAndDeletedFalse(commentId)
+                .orElseThrow(() -> new NotFoundException(ApiErrorMessage.COMMENT_NOT_FOUND_BY_ID.getMessage(commentId)));
+
+        if (request.getPostId() != null) {
+            Post post = postRepository.findByIdAndDeletedFalse(request.getPostId())
+                    .orElseThrow(() -> new NotFoundException(ApiErrorMessage.POST_NOT_FOUND_BY_ID.getMessage(request.getPostId())));
+            comment.setPost(post);
+        }
+
+        commentMapper.updateComment(comment, request);
+
+        comment.setUpdated(LocalDateTime.now());
+
+        comment = commentRepository.save(comment);
+
+        return IamResponse.createSuccessful(commentMapper.toCommentDTO(comment));
+    }
+
+
 }
