@@ -54,6 +54,4 @@ public class ApiUtils {
         // извлекает jwt через jwtTokenProvider, преобразует в int и возвращает назад
     }
 
-
-
 }

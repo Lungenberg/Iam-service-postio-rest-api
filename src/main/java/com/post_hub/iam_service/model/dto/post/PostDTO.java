@@ -20,7 +20,3 @@ public class PostDTO implements Serializable {
     private LocalDateTime created;
     private String createdBy;
 }
-
-
-
-
