@@ -16,5 +16,4 @@ public interface PostRepository extends JpaRepository<Post, Integer>, JpaSpecifi
     Optional<Post> findByIdAndDeletedFalse(Integer id);
     // говорим дай мне те записи только с отметкой true
 
-
 }

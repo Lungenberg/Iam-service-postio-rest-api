@@ -126,6 +126,3 @@ public class AuthServiceImpl implements AuthService {
         return IamResponse.createSuccessfulWithNewToken(userProfileDTO);
     }
 }
-
-
-
