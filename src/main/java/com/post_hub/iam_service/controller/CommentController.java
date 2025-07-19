@@ -54,4 +54,14 @@ public class CommentController {
         return ResponseEntity.ok(response);
     }
 
+    @DeleteMapping("${end.point.id}")
+    public ResponseEntity<Void> deleteComment(
+            @PathVariable(name = "id") Integer commentId) {
+
+        log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
+
+        commentService.softDelete(commentId);
+        return ResponseEntity.ok().build();
+    }
+
 }
