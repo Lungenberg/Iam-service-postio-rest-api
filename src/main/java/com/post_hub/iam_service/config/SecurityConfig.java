@@ -124,15 +124,3 @@ public class SecurityConfig {
 
 }
 // теперь Spring Security знает, как проверять пароли и где искать пользователей
-
-
-
-
-
-
-
-
-
-
-
-
