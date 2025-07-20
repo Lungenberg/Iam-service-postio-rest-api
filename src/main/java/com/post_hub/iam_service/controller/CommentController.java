@@ -20,6 +20,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
+
 @Slf4j
 @Validated
 @RestController
@@ -52,7 +54,7 @@ public class CommentController {
     @PutMapping("${end.point.id}")
     public ResponseEntity<IamResponse<CommentDTO>> updateComment(
             @PathVariable(name = "id") Integer commentId,
-            @RequestBody @Valid UpdateCommentRequest commentRequest) {
+            @RequestBody @Valid UpdateCommentRequest commentRequest) throws AccessDeniedException {
 
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
@@ -62,7 +64,7 @@ public class CommentController {
 
     @DeleteMapping("${end.point.id}")
     public ResponseEntity<Void> deleteComment(
-            @PathVariable(name = "id") Integer commentId) {
+            @PathVariable(name = "id") Integer commentId) throws AccessDeniedException {
 
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
