@@ -18,6 +18,7 @@ import com.post_hub.iam_service.repositories.CommentRepository;
 import com.post_hub.iam_service.repositories.PostRepository;
 import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.repositories.criteria.CommentSearchCriteria;
+import com.post_hub.iam_service.security.validation.AccessValidator;
 import com.post_hub.iam_service.service.CommentService;
 import com.post_hub.iam_service.utils.ApiUtils;
 import jakarta.validation.constraints.NotNull;
@@ -28,6 +29,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.AccessDeniedException;
 import java.time.LocalDateTime;
 
 @Slf4j
@@ -41,6 +43,7 @@ public class CommentServiceImpl implements CommentService {
     private final UserRepository userRepository;
     private final PostRepository postRepository;
     private final PostMapper postMapper;
+    private final AccessValidator accessValidator;
 
     @Override
     public IamResponse<CommentDTO> getCommentById(@NotNull Integer commentId) {
@@ -72,10 +75,12 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    public IamResponse<CommentDTO> updateComment(@NotNull Integer commentId, UpdateCommentRequest request) {
+    public IamResponse<CommentDTO> updateComment(@NotNull Integer commentId, UpdateCommentRequest request) throws AccessDeniedException {
 
         Comment comment = commentRepository.findByIdAndDeletedFalse(commentId)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.COMMENT_NOT_FOUND_BY_ID.getMessage(commentId)));
+
+        accessValidator.validateAdminOrOwnerAccess(comment.getUser().getId());
 
         if (request.getPostId() != null) {
             Post post = postRepository.findByIdAndDeletedFalse(request.getPostId())
@@ -93,10 +98,12 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    public void softDelete(@NotNull Integer commentId) {
+    public void softDelete(@NotNull Integer commentId) throws AccessDeniedException {
 
         Comment comment = commentRepository.findByIdAndDeletedFalse(commentId)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.COMMENT_NOT_FOUND_BY_ID.getMessage(commentId)));
+
+        accessValidator.validateAdminOrOwnerAccess(comment.getUser().getId());
 
         comment.setDeleted(true);
         commentRepository.save(comment);
