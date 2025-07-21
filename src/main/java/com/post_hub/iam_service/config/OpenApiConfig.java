@@ -1,0 +1,61 @@
+package com.post_hub.iam_service.config;
+
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.info.Info;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.servers.Server;
+import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springdoc.core.models.GroupedOpenApi;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+@Configuration
+@OpenAPIDefinition(
+        info = @Info(
+                title = "POSTIO REST API",
+                version = "1.0"
+        ),
+        security = { @SecurityRequirement(name = HttpHeaders.AUTHORIZATION) }
+        // говорим, что авторизация происходит с помощью SpringSecurity
+)
+@SecurityScheme(
+        name = HttpHeaders.AUTHORIZATION,
+        type = SecuritySchemeType.HTTP,
+        scheme = "bearer",
+        bearerFormat = "JWT"
+) // теперь в сваггере можно использовать jwt токен для запросов. Теперь в UI появится кнопка authorize с возможностью ввести токен
+
+public class OpenApiConfig {
+
+    @Value("${swagger.servers.first}")
+    private String firstServer;
+
+    @Bean
+    public GroupedOpenApi publicApi() {
+        return GroupedOpenApi.builder()
+                .group("iam-service")
+                .packagesToScan("com.post_hub.iam_service")
+                .addOpenApiCustomizer(serverCustomizer())
+                .build();
+    } // группа api (нужна для того, что swagger ui знал, какие контроллеры показывать)
+
+    @Bean
+    public OpenApiCustomizer serverCustomizer() {
+        return openApi -> {
+            List<Server> servers = new ArrayList<>();
+            if (Objects.nonNull(firstServer)) {
+                servers.add(new Server().url(firstServer).description("API server"));
+            }
+            openApi.servers(servers);
+        };
+    } // благодаря методу, swagger ui будет автоматически поставлять адрес сервера, на котором запущен api
+}
