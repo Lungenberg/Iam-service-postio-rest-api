@@ -4,7 +4,9 @@ import com.post_hub.iam_service.mapper.UserMapper;
 import com.post_hub.iam_service.model.dto.user.UserDTO;
 import com.post_hub.iam_service.model.entities.Role;
 import com.post_hub.iam_service.model.entities.User;
+import com.post_hub.iam_service.model.exception.DataExistException;
 import com.post_hub.iam_service.model.exception.NotFoundException;
+import com.post_hub.iam_service.model.request.user.NewUserRequest;
 import com.post_hub.iam_service.repositories.RoleRepository;
 import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.service.impl.UserServiceImpl;
@@ -24,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 
 
+import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 
@@ -107,4 +110,70 @@ public class UserServiceTest {
         verify(userRepository, times(1)).findByIdAndDeletedFalse(999);
         verify(userMapper, times(0)).toUserDTO(testUser);
     }
+
+    @Test
+    void createUser_AsSuperAdmin_CreateUserSuccessfully() {
+
+        NewUserRequest request = new NewUserRequest("NewUser", "password123!", "newuser@gmail.com");
+
+        when(userRepository.existsByEmail(request.getEmail())).thenReturn(false);
+        when(userRepository.existsByUsername(request.getUsername())).thenReturn(false);
+        when(roleRepository.findByName(IamServiceUserRole.USER.getRole())).thenReturn(Optional.of(superAdminRole));
+
+        User newUser = new User();
+        newUser.setUsername(request.getUsername());
+        newUser.setEmail(request.getEmail());
+        newUser.setPassword("NewPassword");
+        newUser.setRoles(Collections.singleton(superAdminRole));
+
+        when(userMapper.createUser(request)).thenReturn(newUser);
+
+        when(passwordEncoder.encode(request.getPassword())).thenReturn("NewPassword");
+        when(userRepository.save(any(User.class))).thenReturn(newUser);
+        when(userMapper.toUserDTO(newUser)).thenReturn(testUserDTO);
+
+        UserDTO result = userService.createUser(request).getPayload();
+
+        assertNotNull(result);
+        assertEquals(testUserDTO.getId(), result.getId());
+        assertEquals(testUserDTO.getUsername(), result.getUsername());
+
+        verify(userRepository, times(1)).existsByEmail(request.getEmail());
+        verify(userRepository, times(1)).existsByUsername(request.getUsername());
+        verify(userRepository, times(1)).save(any(User.class));
+        verify(userMapper, times(1)).toUserDTO(newUser);
+    }
+
+    @Test
+    void createUser_EmailAlreadyExists_ThrowsException() {
+
+        // TODO: TEST FAILED
+
+        NewUserRequest request = new NewUserRequest("NewUser", "password123!", "newuser@gmail.com");
+
+        when(userRepository.existsByEmail(request.getEmail())).thenReturn(true);
+
+        assertThatThrownBy(() -> userService.createUser(request))
+                .isInstanceOf(DataExistException.class)
+                .hasMessageContaining("email already exists");
+
+        verify(userRepository, times(1)).existsByEmail(request.getEmail());
+        verify(userRepository, never()).existsByUsername(anyString());
+        verify(userRepository, never()).save(any(User.class));
+
+    }
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
