@@ -4,11 +4,13 @@ import com.post_hub.iam_service.mapper.UserMapper;
 import com.post_hub.iam_service.model.dto.user.UserDTO;
 import com.post_hub.iam_service.model.entities.Role;
 import com.post_hub.iam_service.model.entities.User;
+import com.post_hub.iam_service.model.exception.NotFoundException;
 import com.post_hub.iam_service.repositories.RoleRepository;
 import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.service.impl.UserServiceImpl;
 import com.post_hub.iam_service.service.model.IamServiceUserRole;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -16,6 +18,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.*;
+
+
+import java.util.Optional;
 import java.util.Set;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,6 +58,7 @@ public class UserServiceTest {
 
     @BeforeEach
     public void setUp() {
+
         superAdminRole = new Role();
         superAdminRole.setName(IamServiceUserRole.SUPER_ADMIN.getRole());
 
@@ -65,5 +75,36 @@ public class UserServiceTest {
         testUserDTO.setEmail("test@gmail.com");
     }
 
+    @Test
+    void getById_UserExists_ReturnUserDTO() {
 
+        when(userRepository.findByIdAndDeletedFalse(1)).thenReturn(Optional.of(testUser));
+        when(userMapper.toUserDTO(testUser)).thenReturn(testUserDTO);
+
+        UserDTO result = userService.getById(1).getPayload();
+
+        assertNotNull(result);
+
+        assertEquals(testUserDTO.getId(), result.getId());
+        assertEquals(testUserDTO.getUsername(), result.getUsername());
+        // проверяем, что айди и юзернейм совпадают с ожидаемым testUserDTO
+
+        verify(userRepository, times(1)).findByIdAndDeletedFalse(1);
+        verify(userMapper, times(1)).toUserDTO(testUser);
+        // проверяем, что моки вызывались правильно (и один раз)
+    }
+
+    @Test
+    void getById_UserNotFound_ThrowsException() {
+
+        when(userRepository.findByIdAndDeletedFalse(999)).thenReturn(Optional.empty());
+        // имитация ситуации, когда в базе нету пользователя с таким айди
+
+        assertThatThrownBy(() -> userService.getById(999))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessageContaining("not found");
+
+        verify(userRepository, times(1)).findByIdAndDeletedFalse(999);
+        verify(userMapper, times(0)).toUserDTO(testUser);
+    }
 }
