@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public IamResponse<UserDTO> getById(@NotNull Integer userId) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdAndDeletedFalse(userId)
                 .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USER_NOT_FOUND_BY_ID.getMessage(userId)));
 
         UserDTO userDTO = userMapper.toUserDTO(user);
