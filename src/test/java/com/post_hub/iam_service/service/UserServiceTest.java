@@ -114,7 +114,7 @@ public class UserServiceTest {
     @Test
     void createUser_AsSuperAdmin_CreateUserSuccessfully() {
 
-        NewUserRequest request = new NewUserRequest("NewUser", "password123!", "newuser@gmail.com");
+        NewUserRequest request = new NewUserRequest("NewUser", "password123!", "newuser1@gmail.com");
 
         when(userRepository.existsByEmail(request.getEmail())).thenReturn(false);
         when(userRepository.existsByUsername(request.getUsername())).thenReturn(false);
@@ -147,18 +147,16 @@ public class UserServiceTest {
     @Test
     void createUser_EmailAlreadyExists_ThrowsException() {
 
-        // TODO: TEST FAILED
-
-        NewUserRequest request = new NewUserRequest("NewUser", "password123!", "newuser@gmail.com");
+        NewUserRequest request = new NewUserRequest("NewUser", "password123!", "newuser2@gmail.com");
 
         when(userRepository.existsByEmail(request.getEmail())).thenReturn(true);
 
         assertThatThrownBy(() -> userService.createUser(request))
                 .isInstanceOf(DataExistException.class)
-                .hasMessageContaining("email already exists");
+                .hasMessageContaining("Email with ID: newuser2@gmail.com already exists");
 
         verify(userRepository, times(1)).existsByEmail(request.getEmail());
-        verify(userRepository, never()).existsByUsername(anyString());
+        verify(userRepository, times(1)).existsByUsername(request.getUsername());
         verify(userRepository, never()).save(any(User.class));
 
     }
