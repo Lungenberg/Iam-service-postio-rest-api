@@ -4,16 +4,26 @@ import com.post_hub.iam_service.mapper.PostMapper;
 import com.post_hub.iam_service.model.dto.post.PostDTO;
 import com.post_hub.iam_service.model.entities.Post;
 import com.post_hub.iam_service.model.entities.User;
+import com.post_hub.iam_service.model.exception.NotFoundException;
 import com.post_hub.iam_service.repositories.PostRepository;
 import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.service.impl.PostServiceImpl;
 import com.post_hub.iam_service.utils.ApiUtils;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.nio.file.AccessDeniedException;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @ExtendWith(MockitoExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
@@ -41,6 +51,7 @@ public class PostServiceTest {
 
     @BeforeEach
     void setUp() {
+
         testUser = new User();
         testUser.setId(1);
         testUser.setUsername("TestUser");
@@ -55,8 +66,35 @@ public class PostServiceTest {
         testPostDTO.setId(1);
         testPostDTO.setTitle("Test Post");
         testPostDTO.setContent("Test Content");
-
     }
 
+    @Test
+    void getById_PostExists_ReturnsPost() throws AccessDeniedException {
+
+        when(postRepository.findByIdAndDeletedFalse(1)).thenReturn(Optional.of(testPost));
+        when(postMapper.toPostDTO(testPost)).thenReturn(testPostDTO);
+
+        PostDTO result = postService.getById(1).getPayload();
+
+        assertNotNull(result);
+        assertEquals(testPostDTO.getId(), result.getId());
+        assertEquals(testPostDTO.getTitle(), result.getTitle());
+
+        verify(postRepository, times(1)).findByIdAndDeletedFalse(1);
+        verify(postMapper, times(1)).toPostDTO(testPost);
+    }
+
+    @Test
+    void getById_PostDoesNotExist_ThrowsException() {
+
+        when(postRepository.findByIdAndDeletedFalse(999)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> postService.getById(999))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessageContaining("Post with ID: 999 was not found");
+
+        verify(postRepository, times(1)).findByIdAndDeletedFalse(999);
+        verify(postMapper, times(0)).toPostDTO(testPost);
+    }
 }
 
