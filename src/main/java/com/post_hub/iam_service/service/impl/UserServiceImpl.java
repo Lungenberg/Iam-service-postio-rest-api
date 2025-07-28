@@ -61,6 +61,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public IamResponse<UserDTO> createUser(@NotNull NewUserRequest newUserRequest) {
+
         if (userRepository.existsByUsername(newUserRequest.getUsername())) {
             throw new DataExistException(ApiErrorMessage.USERNAME_ALREADY_EXISTS.getMessage(newUserRequest.getUsername()));
         }

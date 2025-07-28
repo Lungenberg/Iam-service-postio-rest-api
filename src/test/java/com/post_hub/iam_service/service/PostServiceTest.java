@@ -5,6 +5,7 @@ import com.post_hub.iam_service.model.dto.post.PostDTO;
 import com.post_hub.iam_service.model.entities.Post;
 import com.post_hub.iam_service.model.entities.User;
 import com.post_hub.iam_service.model.exception.NotFoundException;
+import com.post_hub.iam_service.model.request.post.PostRequest;
 import com.post_hub.iam_service.repositories.PostRepository;
 import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.service.impl.PostServiceImpl;
@@ -96,5 +97,31 @@ public class PostServiceTest {
         verify(postRepository, times(1)).findByIdAndDeletedFalse(999);
         verify(postMapper, times(0)).toPostDTO(testPost);
     }
+
+    @Test
+    void createPost_OK() {
+        PostRequest request = new PostRequest("New Title", "New Content", 100);
+
+        when(apiUtils.getUserIdFromAuthentication()).thenReturn(testUser.getId());
+        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
+
+        //TODO: переписать метод создания поста
+        when(postMapper.createPost(request)).thenReturn(testPost);
+
+        when(postRepository.save(any(Post.class))).thenReturn(testPost);
+        when(postMapper.toPostDTO(testPost)).thenReturn(testPostDTO);
+
+        PostDTO result = postService.createPost(request, testUser.getUsername()).getPayload();
+
+        assertNotNull(result);
+        assertEquals(testPostDTO.getId(), result.getId());
+        assertEquals(testPostDTO.getContent(), result.getContent());
+
+        verify(apiUtils, times(1)).getUserIdFromAuthentication();
+        verify(userRepository, times(1)).findById(testUser.getId());
+        verify(postRepository, times(1)).save(any(Post.class));
+        verify(postMapper, times(1)).toPostDTO(any(Post.class));
+    }
+
 }
 

@@ -16,8 +16,10 @@ public class UpdatePostRequest implements Serializable {
 
     @NotBlank(message = "Title cannot be empty") // гарантирует, что title не будет пустым (используется для строк)
     private String title;
+
     @NotBlank(message = "Content field cannot be empty")
     private String content;
+
     @NotNull(message = "Specify the number of likes") // гарантирует, что likes не будет пустым (справедливо для чисел)
     private Integer likes;
 }
