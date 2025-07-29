@@ -18,10 +18,12 @@ import com.post_hub.iam_service.repositories.UserRepository;
 import com.post_hub.iam_service.repositories.criteria.PostSearchCriteria;
 import com.post_hub.iam_service.security.validation.AccessValidator;
 import com.post_hub.iam_service.service.PostService;
+import com.post_hub.iam_service.utils.ApiUtils;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import org.springframework.data.domain.Pageable;
@@ -37,6 +39,7 @@ public class PostServiceImpl implements PostService {
     private final UserRepository userRepository;
     private final PostMapper postMapper;
     private final AccessValidator accessValidator;
+    private final ApiUtils apiUtils;
     // spring создаёт бит сервиса, а lombok генерирует конструктор с postRepository и postMapper
 
     @Override
@@ -60,31 +63,25 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public IamResponse<PostDTO> createPost(@NotNull PostRequest postRequest, String username) {
+    public IamResponse<PostDTO> createPost(@NotNull PostRequest postRequest) {
 
         if (postRepository.existsByTitle(postRequest.getTitle())) {
             throw new DataExistException(ApiErrorMessage.POST_ALREADY_EXISTS.getMessage(postRequest.getTitle()));
         }
         // проверка на уже существующее название поста
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new NotFoundException(ApiErrorMessage.USERNAME_NOT_FOUND.getMessage(username)));
+        Integer userId = apiUtils.getUserIdFromAuthentication();
 
-        Post post = postMapper.createPost(postRequest);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UsernameNotFoundException(ApiErrorMessage.USERNAME_NOT_FOUND.getMessage(userId)));
+
+        Post post = postMapper.createPost(postRequest, user, user.getUsername());
         // postMapper.createPost(postRequest) создаёт Post, заполняя поля, кроме id и created.
 
-        post.setUser(user);
-        // указываем, что пост создал именно этот пользователь
-
-        post.setCreatedBy(username);
-
-        Post savedPost = postRepository.save(post);
+        post = postRepository.save(post);
         // сохранение в бд
 
-        PostDTO postDTO = postMapper.toPostDTO(savedPost);
-        // маппер переводит в DTO представление
-
-        return IamResponse.createSuccessful(postDTO); // упаковка ответа для клиента
+        return IamResponse.createSuccessful(postMapper.toPostDTO(post)); // упаковка ответа для клиента
     }
 
     @Override

@@ -105,13 +105,12 @@ public class PostServiceTest {
         when(apiUtils.getUserIdFromAuthentication()).thenReturn(testUser.getId());
         when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
 
-        //TODO: переписать метод создания поста
-        when(postMapper.createPost(request)).thenReturn(testPost);
+        when(postMapper.createPost(request, testUser, testUser.getUsername())).thenReturn(testPost);
 
         when(postRepository.save(any(Post.class))).thenReturn(testPost);
         when(postMapper.toPostDTO(testPost)).thenReturn(testPostDTO);
 
-        PostDTO result = postService.createPost(request, testUser.getUsername()).getPayload();
+        PostDTO result = postService.createPost(request).getPayload();
 
         assertNotNull(result);
         assertEquals(testPostDTO.getId(), result.getId());

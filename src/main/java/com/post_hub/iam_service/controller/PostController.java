@@ -42,11 +42,11 @@ public class PostController {
 
     @PostMapping("${end.point.create}")
     public ResponseEntity<IamResponse<PostDTO>> createPost(
-            @RequestBody @Valid PostRequest postRequest, Principal principal) {
+            @RequestBody @Valid PostRequest postRequest) {
         // интерфейс principal автоматически содержит имя текущего пользователя
         log.trace(ApiLogMessage.NAME_OF_CURRENT_METHOD.getValue(), ApiUtils.getMethodName());
 
-        IamResponse<PostDTO> response = postService.createPost(postRequest, principal.getName());
+        IamResponse<PostDTO> response = postService.createPost(postRequest);
         return ResponseEntity.ok(response);
     }
 

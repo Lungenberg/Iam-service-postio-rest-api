@@ -23,16 +23,21 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 
 public interface PostMapper { // для каждого поля сушности Post мы явно указываем куда его класть в PostDTO
 
+    @Mapping(source = "user.username", target = "createdBy")
     PostDTO toPostDTO(Post post);
 
     @Mapping(target = "id", ignore = true) // т.к. генерится базой данных
     @Mapping(target = "created", ignore = true) // время добавляется по дефолту
-    // защищаем целостность данных и доверяем БД проставить первичный ключ и время.
-
-    Post createPost(PostRequest postRequest);
+    @Mapping(target = "updated", ignore = true)
+    @Mapping(target = "deleted", ignore = true)
+    @Mapping(source = "user", target = "user")
+    @Mapping(source = "createdBy", target = "createdBy")
+    Post createPost(PostRequest postRequest, User user, String createdBy);
+    // защищаем целостность данных и доверяем БД проставить первичный ключ и время
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "created", ignore = true)
+    @Mapping(target = "updated", expression = "java(java.time.LocalDateTime.now())")
     void updatePost(@MappingTarget Post post, UpdatePostRequest request);
     // даём понять, что переданный объект post должен быть обновлён, а не заменён новым
 

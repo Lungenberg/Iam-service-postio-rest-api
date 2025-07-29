@@ -16,7 +16,7 @@ public interface PostService {
 
     IamResponse<PostDTO> getById(@NotNull Integer postId) throws AccessDeniedException;
 
-    IamResponse<PostDTO> createPost(@NotNull PostRequest request, String username);
+    IamResponse<PostDTO> createPost(@NotNull PostRequest request);
     // обёртка над данными DTO и мета информацией (статус, сообщеиня)
 
     IamResponse<PostDTO> updatePost(@NotNull Integer postId, @NotNull UpdatePostRequest updatePostRequest) throws AccessDeniedException;
