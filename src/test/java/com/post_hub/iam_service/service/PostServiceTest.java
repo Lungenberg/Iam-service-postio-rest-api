@@ -100,6 +100,7 @@ public class PostServiceTest {
 
     @Test
     void createPost_OK() {
+
         PostRequest request = new PostRequest("New Title", "New Content", 100);
 
         when(apiUtils.getUserIdFromAuthentication()).thenReturn(testUser.getId());
