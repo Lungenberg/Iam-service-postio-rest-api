@@ -137,6 +137,8 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
 
         kafkaMessageService.sendUserDeletedMessage(user.getId(), user.getUsername());
+
+        IamResponse.createSuccessful(userMapper.toUserDTO(user));
     }
 
     @Override

@@ -130,6 +130,7 @@ public class PostServiceImpl implements PostService {
 
         kafkaMessageService.sendPostDeletedMessage(post.getUser().getId(), post.getId());
 
+        IamResponse.createSuccessful(postMapper.toPostDTO(post));
     }
 
     @Override
