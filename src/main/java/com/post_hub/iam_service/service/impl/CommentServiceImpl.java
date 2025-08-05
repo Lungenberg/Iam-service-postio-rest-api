@@ -1,5 +1,6 @@
 package com.post_hub.iam_service.service.impl;
 
+import com.post_hub.iam_service.kafka.service.KafkaMessageService;
 import com.post_hub.iam_service.mapper.CommentMapper;
 import com.post_hub.iam_service.mapper.PostMapper;
 import com.post_hub.iam_service.model.constants.ApiErrorMessage;
@@ -44,6 +45,7 @@ public class CommentServiceImpl implements CommentService {
     private final PostRepository postRepository;
     private final PostMapper postMapper;
     private final AccessValidator accessValidator;
+    private final KafkaMessageService kafkaMessageService;
 
     @Override
     public IamResponse<CommentDTO> getCommentById(@NotNull Integer commentId) {
@@ -71,6 +73,8 @@ public class CommentServiceImpl implements CommentService {
 
         postRepository.save(post);
 
+        kafkaMessageService.sendCommentCreatedMessage(user.getId(), comment.getId());
+
         return IamResponse.createSuccessful(commentMapper.toCommentDTO(comment));
     }
 
@@ -94,6 +98,8 @@ public class CommentServiceImpl implements CommentService {
 
         comment = commentRepository.save(comment);
 
+        kafkaMessageService.sendCommentUpdatedMessage(comment.getUser().getId(), comment.getId(), comment.getMessage());
+
         return IamResponse.createSuccessful(commentMapper.toCommentDTO(comment));
     }
 
@@ -110,6 +116,8 @@ public class CommentServiceImpl implements CommentService {
 
         Post post = comment.getPost();
         postRepository.save(post);
+
+        kafkaMessageService.sendPostDeletedMessage(comment.getUser().getId(), comment.getId());
 
         IamResponse.createSuccessful(postMapper.toPostDTO(post));
 

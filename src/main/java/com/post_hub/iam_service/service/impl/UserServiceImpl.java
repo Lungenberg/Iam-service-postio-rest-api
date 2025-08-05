@@ -1,6 +1,7 @@
 package com.post_hub.iam_service.service.impl;
 
 
+import com.post_hub.iam_service.kafka.service.KafkaMessageService;
 import com.post_hub.iam_service.mapper.UserMapper;
 import com.post_hub.iam_service.model.constants.ApiErrorMessage;
 import com.post_hub.iam_service.model.dto.post.PostDTO;
@@ -49,6 +50,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
     private final AccessValidator accessValidator;
+    private final KafkaMessageService kafkaMessageService;
 
     @Override
     public IamResponse<UserDTO> getById(@NotNull Integer userId) {
@@ -88,6 +90,8 @@ public class UserServiceImpl implements UserService {
         User savedUser = userRepository.save(user);
         UserDTO userDTO = userMapper.toUserDTO(savedUser);
 
+        kafkaMessageService.sendUserCreatedMessage(user.getId(), user.getUsername());
+
         return IamResponse.createSuccessful(userDTO);
     }
 
@@ -116,6 +120,8 @@ public class UserServiceImpl implements UserService {
 
         UserDTO userDTO = userMapper.toUserDTO(user);
 
+        kafkaMessageService.sendUserUpdatedMessage(user.getId(), user.getUsername());
+
         return IamResponse.createSuccessful(userDTO);
     }
 
@@ -129,6 +135,8 @@ public class UserServiceImpl implements UserService {
 
         user.setDeleted(true);
         userRepository.save(user);
+
+        kafkaMessageService.sendUserDeletedMessage(user.getId(), user.getUsername());
     }
 
     @Override
