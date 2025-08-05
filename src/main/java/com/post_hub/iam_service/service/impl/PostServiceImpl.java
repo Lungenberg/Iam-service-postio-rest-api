@@ -1,5 +1,6 @@
 package com.post_hub.iam_service.service.impl;
 
+import com.post_hub.iam_service.kafka.service.KafkaMessageService;
 import com.post_hub.iam_service.mapper.PostMapper;
 import com.post_hub.iam_service.model.constants.ApiErrorMessage;
 import com.post_hub.iam_service.model.dto.post.PostDTO;
@@ -40,6 +41,7 @@ public class PostServiceImpl implements PostService {
     private final PostMapper postMapper;
     private final AccessValidator accessValidator;
     private final ApiUtils apiUtils;
+    private final KafkaMessageService kafkaMessageService;
     // spring создаёт бит сервиса, а lombok генерирует конструктор с postRepository и postMapper
 
     @Override
@@ -81,6 +83,8 @@ public class PostServiceImpl implements PostService {
         post = postRepository.save(post);
         // сохранение в бд
 
+        kafkaMessageService.sendPostCreatedMessage(user.getId(), post.getId());
+
         return IamResponse.createSuccessful(postMapper.toPostDTO(post)); // упаковка ответа для клиента
     }
 
@@ -106,6 +110,8 @@ public class PostServiceImpl implements PostService {
 
         PostDTO postDTO = postMapper.toPostDTO(post);
 
+        kafkaMessageService.sendPostUpdatedMessage(post.getUser().getId(), post.getId());
+
         return IamResponse.createSuccessful(postDTO);
     }
 
@@ -121,6 +127,9 @@ public class PostServiceImpl implements PostService {
 
         post.setDeleted(true);
         postRepository.save(post);
+
+        kafkaMessageService.sendPostDeletedMessage(post.getUser().getId(), post.getId());
+
     }
 
     @Override
