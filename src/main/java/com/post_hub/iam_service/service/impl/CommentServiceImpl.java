@@ -119,7 +119,7 @@ public class CommentServiceImpl implements CommentService {
 
         kafkaMessageService.sendPostDeletedMessage(comment.getUser().getId(), comment.getId());
 
-        IamResponse.createSuccessful(postMapper.toPostDTO(post));
+        IamResponse.createSuccessful(commentMapper.toCommentDTO(comment));
 
     }
 
